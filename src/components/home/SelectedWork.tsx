@@ -1,3 +1,4 @@
+import { Icon } from "@/components/ui/Icon";
 import Link from "next/link";
 import { Container } from "@/components/ui/Container";
 import { Plate } from "@/components/work/Plate";
@@ -45,11 +46,11 @@ export function SelectedWork() {
           <h2 className="annot annot-bright">Selected engineering work</h2>
           <span className="sec-head__fill" />
           <Link href="/work" className="annot transition-colors hover:text-paper">
-            All {publishedCodeProjects.length} &rarr;
+            All {publishedCodeProjects.length} <Icon name="arrow-right" />
           </Link>
         </div>
 
-        <div className="mt-14 space-y-20 sm:space-y-28">
+        <div className="mt-12 space-y-16 sm:space-y-20">
           {selection.map((project, i) => {
             const flipped = i % 2 === 1;
 
@@ -63,8 +64,8 @@ export function SelectedWork() {
                   <div
                     className={
                       flipped
-                        ? "lg:col-span-7 lg:col-start-6 lg:row-start-1"
-                        : "lg:col-span-7"
+                        ? "reveal-right lg:col-span-7 lg:col-start-6 lg:row-start-1"
+                        : "reveal-left lg:col-span-7"
                     }
                   >
                     {project.cover ? (
@@ -80,8 +81,8 @@ export function SelectedWork() {
                   <div
                     className={
                       flipped
-                        ? "lg:col-span-4 lg:col-start-1 lg:row-start-1"
-                        : "lg:col-span-4 lg:col-start-9"
+                        ? "reveal-left lg:col-span-4 lg:col-start-1 lg:row-start-1"
+                        : "reveal-right lg:col-span-4 lg:col-start-9"
                     }
                   >
                     <p className="annot">
@@ -92,7 +93,7 @@ export function SelectedWork() {
                       {project.title}
                     </h3>
 
-                    <p className="t-body mt-4">{project.summary}</p>
+                    <p className="t-body mt-4 line-clamp-3">{project.summary}</p>
 
                     <p className="annot mt-6">{project.stack.join(" · ")}</p>
 
@@ -102,7 +103,7 @@ export function SelectedWork() {
                         aria-hidden
                         className="transition-transform duration-300 group-hover:translate-x-1"
                       >
-                        &rarr;
+                        <Icon name="arrow-right" />
                       </span>
                     </span>
                   </div>
@@ -133,7 +134,7 @@ export function SelectedWork() {
                         <span className="t-h3 text-paper transition-colors group-hover:text-accent">
                           {project.title}
                         </span>
-                        <p className="t-body mt-2 max-w-2xl text-sm">
+                        <p className="t-body mt-2 line-clamp-2 max-w-2xl text-sm">
                           {project.body}
                         </p>
                       </div>
@@ -145,7 +146,7 @@ export function SelectedWork() {
                         aria-hidden
                         className="annot hidden text-right text-paper-3 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 sm:block"
                       >
-                        &#8599;
+                        <Icon name="arrow-up-right" />
                       </span>
                     </a>
                   ) : (
@@ -157,7 +158,7 @@ export function SelectedWork() {
                         <span className="t-h3 text-paper transition-colors group-hover:text-accent">
                           {project.title}
                         </span>
-                        <p className="t-body mt-2 max-w-2xl text-sm">
+                        <p className="t-body mt-2 line-clamp-2 max-w-2xl text-sm">
                           {project.body}
                         </p>
                       </div>
@@ -169,7 +170,7 @@ export function SelectedWork() {
                         aria-hidden
                         className="annot hidden text-right text-paper-3 transition-transform duration-300 group-hover:translate-x-1 sm:block"
                       >
-                        &rarr;
+                        <Icon name="arrow-right" />
                       </span>
                     </Link>
                   )}

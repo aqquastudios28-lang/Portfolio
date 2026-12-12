@@ -77,7 +77,7 @@ export const privacy: { intro: string; sections: LegalSection[] } = {
         {
           term: "Resend",
           detail:
-            "Delivers the notification email containing your submission to the site owner's inbox.",
+            "Delivers the notification email containing your submission to the site owner’s inbox.",
         },
         {
           term: "Discord",
@@ -90,7 +90,7 @@ export const privacy: { intro: string; sections: LegalSection[] } = {
       heading: "How long it is kept",
       body: [
         "Rate-limiting records live in memory only, are discarded within ten minutes, and are never written to disk.",
-        "Enquiry emails sit in the site owner's mailbox and are kept while the enquiry is live, and afterwards only as long as needed for records of work done. Ask and they will be deleted.",
+        "Enquiry emails sit in the site owner’s mailbox and are kept while the enquiry is live, and afterwards only as long as needed for records of work done. Ask and they will be deleted.",
       ],
     },
     {
@@ -152,7 +152,7 @@ export const terms: { intro: string; sections: LegalSection[] } = {
     {
       heading: "The work shown",
       body: [
-        "The interface designs, screenshots, layouts and written case studies on this site are the site owner's own work and are published here as a portfolio. Please do not republish them as your own or use them as marketing for someone else's product.",
+        "The interface designs, screenshots, layouts and written case studies on this site are the site owner’s own work and are published here as a portfolio. Please do not republish them as your own or use them as marketing for someone else’s product.",
         "Reposting a screenshot with credit and a link back is fine and appreciated.",
         "Game names, logos and trademarks belonging to clients or to Roblox Corporation remain theirs. Nothing here implies endorsement by, or affiliation with, Roblox Corporation.",
       ],
@@ -180,7 +180,7 @@ export const terms: { intro: string; sections: LegalSection[] } = {
     {
       heading: "Governing law",
       body: [
-        "These terms are governed by the law of the site owner's country of residence, and its courts have jurisdiction over any dispute.",
+        "These terms are governed by the law of the site owner’s country of residence, and its courts have jurisdiction over any dispute.",
       ],
     },
   ],

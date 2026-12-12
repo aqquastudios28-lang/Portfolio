@@ -6,18 +6,18 @@ export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
 /**
- * Generated share card, built from the same tokens as the site: ink, bone,
- * hairline rules, mono running head. No accent — there is nothing to
+ * Generated share card, built from the same tokens as the site: paper, ink,
+ * hairline rules, mono running head. No accent - there is nothing to
  * interact with in an image.
  *
  * Rendered at build time, so there is no static PNG to keep in sync when
  * you change your name or role in site.ts.
  */
 export default function OgImage() {
-  const ink = "#0a0c12";
-  const bone = "#f7f7f5";
-  const boneFaint = "#82879a";
-  const rule = "rgba(247,247,245,0.14)";
+  const ink = "#0f1115";
+  const bone = "#f2f4f8";
+  const boneFaint = "#8b92a1";
+  const rule = "rgba(235,232,223,0.16)";
 
   return new ImageResponse(
     (

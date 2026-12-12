@@ -3,8 +3,8 @@ import type { Media } from "@/content/types";
 import { cn } from "@/lib/utils";
 
 /**
- * A screenshot exactly as it was exported: its own proportions, no crop, no
- * frame around it. It is shown at its real pixel size and only shrinks when
+ * A screenshot exactly as it was exported: its own proportions, no crop, soft
+ * corners. It is shown at its real pixel size and only shrinks when
  * the column is narrower than the image. It is never scaled up.
  */
 export function Shot({
@@ -27,7 +27,7 @@ export function Shot({
       sizes={sizes}
       priority={priority}
       unoptimized
-      className={cn("block h-auto max-w-full", className)}
+      className={cn("block h-auto max-w-full rounded-plate shadow-[var(--shadow)]", className)}
     />
   );
 }

@@ -1,5 +1,6 @@
 "use client";
 
+import { Icon } from "@/components/ui/Icon";
 import { useState } from "react";
 import { Container } from "@/components/ui/Container";
 import { cn } from "@/lib/utils";
@@ -47,7 +48,7 @@ export function MemoryFootprint() {
             rel="noreferrer noopener"
             className="annot transition-colors hover:text-paper"
           >
-            Measurements &#8599;
+            Measurements <Icon name="arrow-up-right" />
           </a>
         </div>
 
@@ -92,44 +93,44 @@ export function MemoryFootprint() {
             </p>
 
             <div className="mt-8 grid gap-8 sm:grid-cols-2 sm:gap-10">
-              <div className="border-t-2 border-accent pt-4">
+              <div className="border-t border-paper pt-4">
                 <div className="flex items-baseline justify-between gap-4">
                   <span className="annot annot-bright">Yappuccino</span>
                   <span className="font-mono text-[11px] text-paper-3">
                     CPU {active.yapCpu}
                   </span>
                 </div>
-                <p className="mt-3 font-display text-[clamp(2.6rem,5vw,4.2rem)] font-extrabold italic leading-none tracking-tight text-accent tabular-nums">
+                <p className="mt-3 font-display text-[clamp(2.4rem,4.5vw,3.8rem)] leading-none tracking-tight text-paper tabular-nums">
                   {active.yap}
-                  <span className="ml-2 font-display text-base font-semibold not-italic tracking-normal text-paper-2">
+                  <span className="ml-2 font-mono text-xs tracking-normal text-paper-3">
                     MB
                   </span>
                 </p>
-                <div className="mt-5 h-2.5 w-full border border-rule-soft bg-surface-2">
+                <div className="mt-5 h-1.5 w-full bg-surface-2">
                   <div
-                    className="h-full bg-accent transition-[width] duration-500 ease-out"
-                    style={{ width: `${(active.yap / SCALE) * 100}%` }}
+                    className="h-full origin-left bg-paper transition-transform duration-500 ease-out"
+                    style={{ transform: `scaleX(${active.yap / SCALE})` }}
                   />
                 </div>
               </div>
 
-              <div className="border-t-2 border-rule pt-4">
+              <div className="border-t border-rule pt-4">
                 <div className="flex items-baseline justify-between gap-4">
                   <span className="annot">Vesktop / Electron</span>
                   <span className="font-mono text-[11px] text-paper-3">
                     CPU {active.vesktopCpu}
                   </span>
                 </div>
-                <p className="mt-3 font-display text-[clamp(2.6rem,5vw,4.2rem)] font-extrabold italic leading-none tracking-tight text-paper-3 tabular-nums">
+                <p className="mt-3 font-display text-[clamp(2.4rem,4.5vw,3.8rem)] leading-none tracking-tight text-paper-3 tabular-nums">
                   {active.vesktop.toLocaleString("en-US")}
-                  <span className="ml-2 font-display text-base font-semibold not-italic tracking-normal text-paper-2">
+                  <span className="ml-2 font-mono text-xs tracking-normal text-paper-3">
                     MB
                   </span>
                 </p>
-                <div className="mt-5 h-2.5 w-full border border-rule-soft bg-surface-2">
+                <div className="mt-5 h-1.5 w-full bg-surface-2">
                   <div
-                    className="h-full bg-paper-3 transition-[width] duration-500 ease-out"
-                    style={{ width: `${(active.vesktop / SCALE) * 100}%` }}
+                    className="h-full origin-left bg-paper-3 transition-transform duration-500 ease-out"
+                    style={{ transform: `scaleX(${active.vesktop / SCALE})` }}
                   />
                 </div>
               </div>
@@ -138,7 +139,7 @@ export function MemoryFootprint() {
 
           <div className="lg:col-span-4 lg:border-l lg:border-rule lg:pl-10">
             <span className="annot">Launch to a readable window</span>
-            <p className="mt-3 font-display text-[clamp(2.6rem,5vw,4.2rem)] font-extrabold italic leading-none tracking-tight text-paper tabular-nums">
+            <p className="mt-3 font-display text-[clamp(2.4rem,4.5vw,3.8rem)] leading-none tracking-tight text-paper tabular-nums">
               0.22<span className="ml-2 text-2xl">s</span>
             </p>
             <p className="mt-3 font-mono text-xs text-paper-2">

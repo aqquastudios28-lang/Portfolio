@@ -1,3 +1,4 @@
+import { Icon, linkIcon } from "@/components/ui/Icon";
 import type { Metadata } from "next";
 import { ContactForm } from "@/components/contact/ContactForm";
 import { CopyButton } from "@/components/ui/CopyButton";
@@ -48,6 +49,7 @@ export default function ContactPage() {
             <div>
               <span className="annot">Direct email</span>
               <p className="mt-3 break-all font-mono text-sm text-paper">
+                <Icon name="mail" className="mr-2 text-accent" />
                 {site.email}
               </p>
               <div className="mt-4">
@@ -66,12 +68,15 @@ export default function ContactPage() {
                       rel="noreferrer noopener"
                       className="group flex items-center justify-between border-b border-rule-soft py-3 text-sm text-paper-2 transition-colors hover:text-paper"
                     >
-                      {link.label}
+                      <span className="flex items-center gap-3">
+                        <Icon name={linkIcon(link.label)} />
+                        {link.label}
+                      </span>
                       <span
                         aria-hidden
                         className="text-paper-3 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
                       >
-                        &#8599;
+                        <Icon name="arrow-up-right" />
                       </span>
                     </a>
                   </li>

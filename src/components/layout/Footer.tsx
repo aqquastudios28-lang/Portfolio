@@ -1,3 +1,4 @@
+import { Icon, linkIcon } from "@/components/ui/Icon";
 import Link from "next/link";
 import { Graveyard } from "@/components/season/Spooky";
 import { Container } from "@/components/ui/Container";
@@ -20,7 +21,7 @@ export function Footer() {
   const year = new Date().getFullYear();
 
   return (
-    <footer className="relative mt-8 border-t border-rule">
+    <footer className="relative border-t border-rule">
       <Graveyard />
       <Container>
         <div className="grid gap-10 py-14 sm:grid-cols-2 lg:grid-cols-4">
@@ -61,6 +62,7 @@ export function Footer() {
                     rel="noreferrer noopener"
                     className="text-sm text-paper-2 transition-colors hover:text-paper"
                   >
+                    <Icon name={linkIcon(link.label)} className="mr-2" />
                     {link.label}
                   </a>
                 </li>
@@ -85,10 +87,10 @@ export function Footer() {
           </div>
         </div>
 
-        <div className="border-t border-rule-soft py-6">
+        <div className="flex flex-wrap items-baseline justify-between gap-3 border-t border-rule-soft py-6">
+          <p className="font-display text-lg text-paper">{site.name}</p>
           <p className="annot">
-            {site.name} {year} — software, interfaces and the occasional game
-            system
+            {year} — software, interfaces and the occasional game system
           </p>
         </div>
       </Container>

@@ -34,7 +34,7 @@ export function LegalPage({
         <h1 className="t-h1 mt-10 max-w-3xl text-paper">{title}</h1>
         <p className="t-lead mt-5 max-w-2xl">{intro}</p>
 
-        <nav aria-label="Legal pages" className="mt-8 flex flex-wrap gap-2">
+        <nav aria-label="Legal pages" className="mt-8 flex flex-wrap gap-x-6 gap-y-2">
           {LEGAL_NAV.map((item) => (
             <Link
               key={item.href}
@@ -42,8 +42,8 @@ export function LegalPage({
               aria-current={item.href === current ? "page" : undefined}
               className={
                 item.href === current
-                  ? "pill pill-accent"
-                  : "pill transition-colors hover:border-paper-3 hover:text-paper"
+                  ? "annot annot-bright underline decoration-accent underline-offset-4"
+                  : "annot transition-colors hover:text-paper"
               }
             >
               {item.label}

@@ -17,7 +17,7 @@ export function Capabilities() {
               key={cap.title}
               className="grid gap-3 border-b border-rule-soft py-8 last:border-0 sm:grid-cols-12 sm:gap-8"
             >
-              <dt className="t-h2 text-paper sm:col-span-4">{cap.title}</dt>
+              <dt className="t-h3 text-paper sm:col-span-4 sm:pt-1">{cap.title}</dt>
               <dd className="t-body sm:col-span-8 sm:max-w-2xl">{cap.body}</dd>
             </div>
           ))}

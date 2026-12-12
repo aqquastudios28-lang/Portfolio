@@ -1,5 +1,6 @@
 "use client";
 
+import { Icon } from "@/components/ui/Icon";
 import {
   createContext,
   useCallback,
@@ -88,7 +89,7 @@ export function LightboxProvider({ children }: { children: ReactNode }) {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: DUR.fast, ease: EASE }}
-            className="fixed inset-0 z-[100] flex items-center justify-center bg-ink/95 p-4 backdrop-blur-md sm:p-8"
+            className="fixed inset-0 z-[100] flex items-center justify-center overscroll-contain bg-ink/95 p-4 sm:p-8"
             onClick={closeLightbox}
           >
             <button
@@ -98,16 +99,7 @@ export function LightboxProvider({ children }: { children: ReactNode }) {
               className="absolute top-6 right-6 z-10 flex h-12 w-12 items-center justify-center rounded-soft border border-rule bg-surface text-paper transition-colors hover:border-accent hover:text-accent"
               aria-label="Close"
             >
-              <svg
-                width="18"
-                height="18"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-              >
-                <path d="M18 6L6 18M6 6l12 12" />
-              </svg>
+              <Icon name="close" className="h-5 w-5" />
             </button>
 
             <motion.img
@@ -119,7 +111,17 @@ export function LightboxProvider({ children }: { children: ReactNode }) {
               exit={{ opacity: 0, scale: 0.985 }}
               transition={{ duration: DUR.base, ease: EASE }}
               onClick={(e) => e.stopPropagation()}
-              className="max-h-[85vh] max-w-[85vw] rounded-plate object-contain select-none"
+              /* Swipe to dismiss, with rubber-band resistance. */
+              drag="y"
+              dragConstraints={{ top: 0, bottom: 0 }}
+              dragElastic={0.5}
+              onDragEnd={(_, info) => {
+                if (Math.abs(info.offset.y) > 100 || Math.abs(info.velocity.y) > 500) {
+                  closeLightbox();
+                }
+              }}
+              className="max-h-[85vh] max-w-[85vw] rounded-plate object-contain select-none touch-none"
+              draggable={false}
             />
 
             <p className="pill absolute bottom-6 left-1/2 max-w-[80vw] -translate-x-1/2 overflow-hidden text-ellipsis">

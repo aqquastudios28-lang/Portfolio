@@ -1,3 +1,4 @@
+import { Icon } from "@/components/ui/Icon";
 import Link from "next/link";
 import { Ghost } from "@/components/season/Spooky";
 import { Container } from "@/components/ui/Container";
@@ -13,7 +14,7 @@ export default function NotFound() {
         </div>
 
         <h1 className="t-h1 mt-12 max-w-[16ch] text-paper">
-          This screen doesn&rsquo;t exist.
+          This screen doesn&rsquo;t exist
         </h1>
         <p className="t-lead mt-5 max-w-md">
           The page you were after has moved, or never shipped.
@@ -22,7 +23,7 @@ export default function NotFound() {
         <div className="mt-10 flex flex-wrap gap-3">
           <Link href="/" className="btn">
             Back home
-            <span aria-hidden>&rarr;</span>
+            <span aria-hidden><Icon name="arrow-right" /></span>
           </Link>
           <Link href="/work" className="btn-ghost">
             See the work

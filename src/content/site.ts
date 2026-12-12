@@ -15,15 +15,15 @@ export const site = {
   role: "Software developer",
 
   /** The homepage statement. One line per array entry. Set at ~120px. */
-  headline: ["Software that", "respects the", "machine."],
+  headline: ["Software that", "respects the", "machine"],
 
   /** One paragraph under the headline. */
   intro:
-    "I build native desktop apps, developer tools and small web interfaces, mostly in Rust, C# and TypeScript. The work usually starts with something that should be fast, local or readable — and isn't.",
+    "I build native desktop apps, developer tools and small web interfaces, mostly in Rust, C# and TypeScript. The work usually starts with something that should be fast, local or readable — and isn’t.",
 
   /**
    * Seasonal theme. "auto" turns Halloween on from 1 October to 2 November
-   * in the visitor's own timezone. "halloween" forces it on, "off" removes it.
+   * in the visitor’s own timezone. "halloween" forces it on, "off" removes it.
    */
   season: "auto" as "auto" | "halloween" | "off",
 
@@ -71,7 +71,7 @@ export const site = {
     },
     {
       title: "Developer tools",
-      body: "Bridges, extensions and small automations that remove a step from someone's day. Local-first by default, standard library where possible, and the failure modes written down instead of hidden.",
+      body: "Bridges, extensions and small automations that remove a step from someone’s day. Local-first by default, standard library where possible, and the failure modes written down instead of hidden.",
     },
     {
       title: "Web interfaces",
@@ -91,7 +91,7 @@ export const site = {
     },
     {
       title: "Keep it local",
-      body: "HearthLens stores match history in SQLite and reads only the game's logs. The prompt enhancer analyses prompts in the browser. The Unreal bridge runs on localhost with no API key. Data stays where the work happens unless there is a reason to move it.",
+      body: "HearthLens stores match history in SQLite and reads only the game’s logs. The prompt enhancer analyses prompts in the browser. The Unreal bridge runs on localhost with no API key. Data stays where the work happens unless there is a reason to move it.",
     },
     {
       title: "Remove the layer",
@@ -155,7 +155,7 @@ export const about = {
       title: "HearthLens",
       where: "Hearthstone companion · .NET",
       detail:
-        "A cross-platform overlay, deck tracker and Battlegrounds advisor. It reads Hearthstone's logs and a few read-only memory values; it never writes to the game. One .NET core, Avalonia UI, SQLite history and installers for Windows, macOS and Linux.",
+        "A cross-platform overlay, deck tracker and Battlegrounds advisor. It reads Hearthstone’s logs and a few read-only memory values; it never writes to the game. One .NET core, Avalonia UI, SQLite history and installers for Windows, macOS and Linux.",
       stack: ["C#", ".NET 10", "Avalonia", "SQLite", "xUnit"],
     },
     {
@@ -171,7 +171,7 @@ export const about = {
       title: "MC&D Onboarding Handbook",
       where: "Web app · live",
       detail:
-        "A Next.js handbook for a roleplay company: eight searchable sections, four format generators, a command palette and a static deployment. Built with the company's own archival visual language instead of a generic docs theme.",
+        "A Next.js handbook for a roleplay company: eight searchable sections, four format generators, a command palette and a static deployment. Built with the company’s own archival visual language instead of a generic docs theme.",
       stack: ["Next.js", "TypeScript", "Tailwind CSS", "Radix UI"],
     },
   ] as readonly DeveloperEntry[],

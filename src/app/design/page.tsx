@@ -38,7 +38,7 @@ export default function WorkPage() {
         </div>
 
         <h1 className="t-h1 mt-10 max-w-3xl text-paper">
-          The interface archive.
+          The interface archive
         </h1>
         <p className="t-lead mt-4 max-w-xl">
           Menus, shops, HUD overlays and economies for Roblox games, designed
@@ -104,7 +104,7 @@ export default function WorkPage() {
 
         {viewMode === "plates" ? (
           <div className="mt-10 grid items-start gap-x-8 gap-y-16 sm:grid-cols-2">
-            {filtered.map((project) => (
+            {filtered.map((project, i) => (
               <Link
                 key={project.slug}
                 href={`/design/${project.slug}`}
@@ -113,6 +113,7 @@ export default function WorkPage() {
                 <Shot
                   media={project.cover}
                   sizes="(max-width: 640px) 100vw, 600px"
+                  priority={i === 0}
                 />
 
                 <p className="annot mt-5">{project.category}</p>

@@ -1,7 +1,9 @@
 "use client";
 
+import { Icon } from "@/components/ui/Icon";
 import { useState } from "react";
 import Link from "next/link";
+import { AnimatePresence, motion } from "motion/react";
 import { Container } from "@/components/ui/Container";
 import { Plate } from "@/components/work/Plate";
 import { Shot } from "@/components/work/Shot";
@@ -36,7 +38,7 @@ export function WorkIndex() {
         </div>
 
         <h1 className="t-h1 mt-10 max-w-4xl text-paper">
-          Small programs, measured.
+          Small programs, measured
         </h1>
         <p className="t-lead mt-4 max-w-2xl">
           Desktop apps, developer tools and web interfaces, documented with the
@@ -45,7 +47,7 @@ export function WorkIndex() {
         </p>
 
         <div className="mt-12 flex flex-wrap items-center justify-between gap-x-8 gap-y-4">
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2 max-sm:-mx-5 max-sm:w-screen max-sm:snap-x max-sm:scroll-px-5 max-sm:flex-nowrap max-sm:overflow-x-auto max-sm:[scrollbar-width:none] max-sm:px-5 max-sm:py-1">
             {KINDS.map((kind) => {
               const count = publishedCodeProjects.filter(
                 (project) => kind === "All" || project.kind === kind,
@@ -59,17 +61,23 @@ export function WorkIndex() {
                   onClick={() => setActiveKind(kind)}
                   aria-pressed={active}
                   className={cn(
-                    "pill cursor-pointer transition-colors",
-                    active
-                      ? "pill-accent"
-                      : "hover:border-paper-3 hover:text-paper",
+                    "pill relative isolate shrink-0 snap-start cursor-pointer",
+                    active ? "text-ink" : "hover:text-paper",
                   )}
                 >
+                  {active && (
+                    <motion.span
+                      aria-hidden
+                      layoutId="filter-active"
+                      className="absolute inset-0 -z-10 rounded-full bg-paper"
+                      transition={{ type: "spring", stiffness: 420, damping: 34 }}
+                    />
+                  )}
                   {kind}
                   <span
                     className={cn(
                       "text-[0.5625rem]",
-                      active ? "text-accent-ink/70" : "text-paper-3",
+                      active ? "text-ink/70" : "text-paper-3",
                     )}
                   >
                     {count}
@@ -101,9 +109,17 @@ export function WorkIndex() {
 
         {viewMode === "plates" ? (
           <div className="mt-10 grid items-start gap-x-8 gap-y-16 sm:grid-cols-2">
-            {filtered.map((project) => (
-              <Link
+            <AnimatePresence mode="popLayout" initial={false}>
+            {filtered.map((project, i) => (
+              <motion.div
                 key={project.slug}
+                layout
+                initial={{ opacity: 0, scale: 0.97 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={{ opacity: 0, scale: 0.97 }}
+                transition={{ type: "spring", stiffness: 300, damping: 30 }}
+              >
+              <Link
                 href={`/work/${project.slug}`}
                 className="group block"
               >
@@ -111,6 +127,7 @@ export function WorkIndex() {
                   <Shot
                     media={project.cover}
                     sizes="(max-width: 640px) 100vw, 600px"
+                    priority={i === 0}
                     className="border border-rule-soft transition-colors group-hover:border-paper-3"
                   />
                 ) : project.plate ? (
@@ -128,17 +145,19 @@ export function WorkIndex() {
                   </p>
                 </div>
 
-                <h2 className="t-h3 mt-2 text-paper transition-colors group-hover:text-accent">
+                <h2 className="t-h3 mt-2 line-clamp-2 text-paper transition-colors group-hover:text-accent">
                   {project.title}
                 </h2>
-                <p className="t-body mt-2 max-w-md text-sm">
+                <p className="t-body mt-2 line-clamp-2 max-w-md text-sm">
                   {project.summary}
                 </p>
                 <p className="mt-4 font-mono text-xs text-paper-3">
                   {project.stack.join(" · ")}
                 </p>
               </Link>
+              </motion.div>
             ))}
+            </AnimatePresence>
           </div>
         ) : (
           <div className="mt-4">
@@ -158,7 +177,7 @@ export function WorkIndex() {
                   aria-hidden
                   className="annot hidden text-right text-paper-3 transition-transform duration-300 group-hover:translate-x-1 sm:block"
                 >
-                  &rarr;
+                  <Icon name="arrow-right" />
                 </span>
               </Link>
             ))}
@@ -199,7 +218,7 @@ export function WorkIndex() {
                     aria-hidden
                     className="annot hidden text-right text-paper-3 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 sm:block"
                   >
-                    &#8599;
+                    <Icon name="arrow-up-right" />
                   </span>
                 </a>
               </li>
@@ -214,7 +233,7 @@ export function WorkIndex() {
             className="annot inline-flex items-center gap-2 text-paper transition-colors hover:text-accent"
           >
             Design archive
-            <span aria-hidden>&rarr;</span>
+            <span aria-hidden><Icon name="arrow-right" /></span>
           </Link>
         </div>
       </Container>

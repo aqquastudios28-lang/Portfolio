@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Barlow, Barlow_Condensed, JetBrains_Mono } from "next/font/google";
+import { Geist } from "next/font/google";
 import { SeasonDecor, SeasonScript } from "@/components/season/Spooky";
 import { Footer } from "@/components/layout/Footer";
 import { Nav } from "@/components/layout/Nav";
@@ -8,28 +8,16 @@ import { MotionProvider } from "@/components/ui/MotionProvider";
 import { about, seo, site } from "@/content/site";
 import "./globals.css";
 
-/* Barlow Condensed in heavy italic caps carries every headline and label;
-   Barlow is the same skeleton at normal width, so body text matches without
-   competing. Mono is left for addresses and values you might copy. */
-const display = Barlow_Condensed({
+/* One family for everything; weight and size do the hierarchy. */
+const display = Geist({
   variable: "--font-display",
   subsets: ["latin"],
-  weight: ["600", "700", "800"],
-  style: ["normal", "italic"],
   display: "swap",
 });
 
-const sans = Barlow({
+const sans = Geist({
   variable: "--font-sans",
   subsets: ["latin"],
-  weight: ["400", "500", "600"],
-  display: "swap",
-});
-
-const mono = JetBrains_Mono({
-  variable: "--font-mono",
-  subsets: ["latin"],
-  weight: ["400", "500"],
   display: "swap",
 });
 
@@ -71,7 +59,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#0c0d0f",
+  themeColor: "#0f1115",
   colorScheme: "dark",
 };
 
@@ -115,7 +103,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${display.variable} ${sans.variable} ${mono.variable}`}
+      className={`${display.variable} ${sans.variable}`}
       /* SeasonScript adds data-season before hydration. */
       suppressHydrationWarning
     >
@@ -128,7 +116,7 @@ export default function RootLayout({
       <body className="min-h-dvh bg-ink text-paper antialiased">
         <a
           href="#main"
-          className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[70] focus:bg-accent focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-ink"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[70] focus:bg-accent focus:px-4 focus:py-2 focus:font-mono focus:text-sm focus:font-medium focus:text-accent-ink"
         >
           Skip to content
         </a>

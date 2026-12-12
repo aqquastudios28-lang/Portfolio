@@ -1,5 +1,6 @@
 "use client";
 
+import { Icon } from "@/components/ui/Icon";
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { DUR, EASE } from "@/lib/motion";
@@ -59,6 +60,7 @@ export function CopyButton({
           transition={{ duration: DUR.fast, ease: EASE }}
           className="block"
         >
+          <Icon name={copied ? "check" : "copy"} className="mr-2" />
           {copied ? "Copied" : (label ?? text)}
         </motion.span>
       </AnimatePresence>

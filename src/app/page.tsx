@@ -10,8 +10,8 @@ export default function HomePage() {
   return (
     <>
       <Hero />
-      <MemoryFootprint />
       <SelectedWork />
+      <MemoryFootprint />
       <Toolkit />
       <DesignTeaser />
       <Capabilities />

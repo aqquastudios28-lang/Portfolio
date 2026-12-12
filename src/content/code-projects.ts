@@ -29,7 +29,7 @@ export const codeProjects: CodeProject[] = [
       kind: "image",
       alt: "Yappuccino desktop app showing a server list, a group DM and its member list in a native window",
       caption:
-        "A test account on a fake server. Discord's API, drawn by Slint instead of a browser.",
+        "A test account on a fake server. Discord’s API, drawn by Slint instead of a browser.",
     },
     gallery: [
       {
@@ -59,9 +59,9 @@ export const codeProjects: CodeProject[] = [
       },
     ],
     overview:
-      "Yappuccino is a Discord client with no browser engine anywhere in it. It speaks to Discord's API directly and draws its own window with Slint and Skia, like a game would. Servers, DMs, friends, voice, video, screen sharing, forums, polls, GIFs and themes are all there, and the memory bill is a fraction of the official app's.",
+      "Yappuccino is a Discord client with no browser engine anywhere in it. It speaks to Discord’s API directly and draws its own window with Slint and Skia, like a game would. Servers, DMs, friends, voice, video, screen sharing, forums, polls, GIFs and themes are all there, and the memory bill is a fraction of the official app’s.",
     problem:
-      "Discord's desktop app is a Chromium window pointed at Discord's website. It sits at roughly 720 MB of RAM doing nothing, and on a laptop already running a game, an editor or a call, that is not a background app — it is a competing workload. The same applies to most Electron chat clients, including the Vesktop build used as the comparison here.",
+      "Discord’s desktop app is a Chromium window pointed at Discord’s website. It sits at roughly 720 MB of RAM doing nothing, and on a laptop already running a game, an editor or a call, that is not a background app — it is a competing workload. The same applies to most Electron chat clients, including the Vesktop build used as the comparison here.",
     process: [
       {
         title: "Remove the browser, keep the client",
@@ -91,7 +91,7 @@ export const codeProjects: CodeProject[] = [
       },
       {
         title: "Local-first message cache",
-        body: "Previously loaded messages are read from disk at launch, then reconciled with Discord's API. The UI stays usable while the rest arrives.",
+        body: "Previously loaded messages are read from disk at launch, then reconciled with Discord’s API. The UI stays usable while the rest arrives.",
       },
     ],
     outcome:
@@ -108,7 +108,7 @@ export const codeProjects: CodeProject[] = [
     slug: "hearthlens",
     title: "HearthLens",
     summary:
-      "A cross-platform Hearthstone companion: in-game overlay, deck tracker and Battlegrounds advisor that reads only the game's logs.",
+      "A cross-platform Hearthstone companion: in-game overlay, deck tracker and Battlegrounds advisor that reads only the game’s logs.",
     kind: "Desktop app",
     language: "C#",
     year: "2026",
@@ -157,7 +157,7 @@ export const codeProjects: CodeProject[] = [
     overview:
       "HearthLens is a Hearthstone companion in the spirit of Hearthstone Deck Tracker: an in-game overlay, a deck tracker, a Battlegrounds advisor for heroes, compositions, shop, trinkets, Discover picks and combat odds, plus match history. It runs on Windows, macOS and Linux from one .NET codebase.",
     problem:
-      "Hearthstone's client does not tell you the odds behind a Discover pick or the lobby you are about to fight. Third-party trackers solve that, but most are Windows-only, closed, or ask you to trust something that reaches into the game and writes to it.",
+      "Hearthstone’s client does not tell you the odds behind a Discover pick or the lobby you are about to fight. Third-party trackers solve that, but most are Windows-only, closed, or ask you to trust something that reaches into the game and writes to it.",
     process: [
       {
         title: "Read, never write",
@@ -226,7 +226,7 @@ export const codeProjects: CodeProject[] = [
     },
     gallery: [],
     overview:
-      "UE Chat Bridge connects a normal browser AI chat to Unreal Engine 5.8's editor MCP server. A browser extension adds a session panel to the chat, a local Python bridge on port 17654 relays commands, and the editor executes them. No API key, no desktop AI client, no per-model integration.",
+      "UE Chat Bridge connects a normal browser AI chat to Unreal Engine 5.8’s editor MCP server. A browser extension adds a session panel to the chat, a local Python bridge on port 17654 relays commands, and the editor executes them. No API key, no desktop AI client, no per-model integration.",
     problem:
       "Using an AI to build inside Unreal usually means an API key, a separate desktop app, or a custom integration for every model. The editor already ships a Model Context Protocol server. The missing piece was a bridge from the chat window people already use.",
     process: [
@@ -236,7 +236,7 @@ export const codeProjects: CodeProject[] = [
       },
       {
         title: "Standard library only",
-        body: "bridge/bridge.py uses nothing outside Python's standard library. start.bat finds Python or installs it with winget, then runs the bridge; there is no pip step to break on a clean machine.",
+        body: "bridge/bridge.py uses nothing outside Python’s standard library. start.bat finds Python or installs it with winget, then runs the bridge; there is no pip step to break on a clean machine.",
       },
       {
         title: "Pair the extension, not the account",
@@ -250,7 +250,7 @@ export const codeProjects: CodeProject[] = [
     architecture: [
       {
         title: "Chat → extension → bridge → MCP",
-        body: "The content script reads the AI's reply, the background worker forwards command blocks to 127.0.0.1:17654, and the bridge turns them into MCP calls against the editor.",
+        body: "The content script reads the AI’s reply, the background worker forwards command blocks to 127.0.0.1:17654, and the bridge turns them into MCP calls against the editor.",
       },
       {
         title: "Editor plugin",
@@ -364,7 +364,7 @@ export const codeProjects: CodeProject[] = [
       kind: "image",
       alt: "MC&D Onboarding Handbook homepage with sidebar navigation and the Marshall, Carter & Darke logo",
       caption:
-        "Eight handbook sections, a command palette and the company's archival visual language.",
+        "Eight handbook sections, a command palette and the company’s archival visual language.",
     },
     gallery: [
       {
@@ -410,7 +410,7 @@ export const codeProjects: CodeProject[] = [
       },
       {
         title: "Static hosting",
-        body: "Every page is pre-rendered and served from Vercel's edge. The repository includes the Vercel and GitHub Pages deployment notes.",
+        body: "Every page is pre-rendered and served from Vercel’s edge. The repository includes the Vercel and GitHub Pages deployment notes.",
       },
     ],
     outcome:

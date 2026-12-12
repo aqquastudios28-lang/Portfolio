@@ -1,3 +1,4 @@
+import { Icon } from "@/components/ui/Icon";
 import type { Plate as PlateSpec } from "@/content/types";
 import { cn } from "@/lib/utils";
 
@@ -37,14 +38,14 @@ export function Plate({
         <div className="flex items-baseline justify-between gap-4">
           <span className="annot annot-bright">{plate.kicker}</span>
           <span aria-hidden className="annot">
-            &#8599;
+            <Icon name="arrow-up-right" />
           </span>
         </div>
 
         <div className="flex flex-1 flex-col justify-center">
           <p
             className={cn(
-              "font-display font-extrabold italic uppercase leading-[0.88] tracking-tight",
+              "font-display leading-[0.98] tracking-tight",
               compact
                 ? "text-[clamp(1.9rem,4vw,3rem)]"
                 : "text-[clamp(2.7rem,6vw,5rem)]",

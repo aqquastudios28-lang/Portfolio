@@ -1,8 +1,9 @@
 "use client";
 
+import { Icon } from "@/components/ui/Icon";
 import { useState, useTransition } from "react";
 import { motion, AnimatePresence } from "motion/react";
-import { cn } from "@/lib/utils";
+import { cn, middleTruncate } from "@/lib/utils";
 
 const SCOPES = [
   "Desktop app",
@@ -109,12 +110,10 @@ export function ContactForm({ email }: { email: string }) {
           >
             <div className="flex items-center gap-3">
               <div className="flex h-10 w-10 items-center justify-center border border-accent text-accent">
-                <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
-                </svg>
+                <Icon name="check" className="h-5 w-5" />
               </div>
               <div>
-                <h3 className="font-display font-semibold text-lg text-paper">
+                <h3 className="font-display text-xl text-paper">
                   Message sent
                 </h3>
                 <p className="font-mono text-xs text-paper-2 mt-0.5">
@@ -135,7 +134,7 @@ export function ContactForm({ email }: { email: string }) {
               {project && (
                 <div className="flex justify-between border-b border-rule-soft pb-2">
                   <span className="text-paper-3">Project</span>
-                  <span className="text-paper font-medium truncate max-w-[220px]">{project}</span>
+                  <span className="text-paper font-medium" title={project}>{middleTruncate(project)}</span>
                 </div>
               )}
               <div className="pt-1 text-paper-3 text-[11px] leading-relaxed line-clamp-3">
@@ -150,9 +149,7 @@ export function ContactForm({ email }: { email: string }) {
                   onClick={handleCopy}
                   className="btn-ghost text-xs gap-2 py-2 px-3.5 cursor-pointer text-paper"
                 >
-                  <svg className="h-3.5 w-3.5 text-paper-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                    <path strokeLinecap="round" strokeLinejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
-                  </svg>
+                  <Icon name={copied ? "check" : "copy"} className="text-paper-3" />
                   <span>{copied ? "Copied" : "Copy message"}</span>
                 </button>
               </div>
@@ -164,7 +161,7 @@ export function ContactForm({ email }: { email: string }) {
                 onClick={handleReset}
                 className="text-xs font-mono text-paper-3 hover:text-paper underline underline-offset-4 transition-colors cursor-pointer"
               >
-                &larr; Send another message
+                <Icon name="arrow-left" /> Send another message
               </button>
             </div>
           </motion.div>
@@ -213,16 +210,17 @@ export function ContactForm({ email }: { email: string }) {
 
             <div>
               <label htmlFor="cf-name" className="annot mb-2 block">
-                Name or email
+                Your email
               </label>
               <input
                 id="cf-name"
-                type="text"
+                type="email"
                 value={name}
                 maxLength={100}
                 onChange={(e) => setName(e.target.value)}
-                placeholder="Name, handle, or email address"
-                autoComplete="name"
+                placeholder="you@example.com"
+                autoComplete="email"
+                enterKeyHint="next"
                 className="field"
                 required
               />
@@ -239,6 +237,10 @@ export function ContactForm({ email }: { email: string }) {
                 maxLength={200}
                 onChange={(e) => setProject(e.target.value)}
                 placeholder="Repository, live site, or the OS it has to run on"
+                autoCapitalize="none"
+                autoCorrect="off"
+                spellCheck={false}
+                enterKeyHint="next"
                 className="field"
               />
             </div>
@@ -254,13 +256,14 @@ export function ContactForm({ email }: { email: string }) {
                 maxLength={3000}
                 onChange={(e) => setMessage(e.target.value)}
                 placeholder="What it is, what is slow or missing, and any deadline that is real. A paragraph is enough to start."
+                enterKeyHint="enter"
                 className="field"
                 required
               />
             </div>
 
             {errorMessage && (
-              <div className="border border-[#e5484d] bg-[#e5484d]/10 p-3 font-mono text-xs text-[#ff8085]">
+              <div role="alert" className="border border-[#e5484d] bg-[#e5484d]/10 p-3 font-mono text-xs text-[#ff8085]">
                 {errorMessage}
               </div>
             )}
@@ -281,7 +284,7 @@ export function ContactForm({ email }: { email: string }) {
                       Sending...
                     </span>
                   ) : (
-                    <span>Send message &rarr;</span>
+                    <span>Send message <Icon name="arrow-right" /></span>
                   )}
                 </button>
 
@@ -291,9 +294,7 @@ export function ContactForm({ email }: { email: string }) {
                   className="btn-ghost text-xs gap-1.5 py-2.5 px-3.5 cursor-pointer"
                   title="Copy the message to your clipboard"
                 >
-                  <svg className="h-3.5 w-3.5 text-paper-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                    <path strokeLinecap="round" strokeLinejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
-                  </svg>
+                  <Icon name={copied ? "check" : "copy"} className="text-paper-3" />
                   <span>{copied ? "Copied" : "Copy message"}</span>
                 </button>
               </div>

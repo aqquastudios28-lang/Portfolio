@@ -1,45 +1,37 @@
 @import "tailwindcss";
 
 /* ============================================================================
-   FESTIVAL KIT
-   Clean dark page, loud type. Condensed italic caps do the shouting, so the
-   surfaces can stay quiet: thin lines, small radii, no blur.
+   CLEAN - dark only, one typeface, soft corners, no outlines.
+   Near-black page, raised surfaces, one blue accent. Depth comes from
+   soft shadows; movement is transform and opacity only (see MOTION below).
 
-   The rules that keep it clean:
-   1. One panel deep. A frame never contains another frame. Grouping is done
-      with space and a heading.
-   2. Lines are 1px. Depth is a hard two-tone offset on things you can press,
-      never a blur or a glass effect.
-   3. Three colours, three jobs. --accent is what you can press, --accent-2 is
-      the offset under it, --accent-3 only appears in the nav ribbon.
-   4. Slant means interactive or label. Body copy is never italic.
-
-   Seasonal themes only swap the variables below. See the SEASON block at the
-   bottom and `site.season` in src/content/site.ts.
+   Seasonal themes only swap the variables below.
    ========================================================================= */
 
 :root {
-  --ink: #0a0c12;
-  --surface: #12151e;
-  --surface-2: #1a1e2a;
+  --ink: #0f1115;
+  --surface: #181b22;
+  --surface-2: #22262f;
 
-  --paper: #f7f7f5;
-  --paper-2: #a9adba;
-  --paper-3: #82879a;
+  --paper: #f2f4f8;
+  --paper-2: #b6bcc9;
+  --paper-3: #8b92a1;
 
-  --stroke: rgba(247, 247, 245, 0.14);
-  --stroke-soft: rgba(247, 247, 245, 0.07);
+  --stroke: rgba(255, 255, 255, 0.12);
+  --stroke-soft: rgba(255, 255, 255, 0.07);
 
-  --accent: #ffe100;
-  --accent-deep: #c9b100;
-  --accent-ink: #141200;
-  --accent-2: #ff2d87;
-  --accent-3: #1fe0d0;
+  --accent: #7b97ff;
+  --accent-deep: #5a78ec;
+  --accent-ink: #0b0d12;
+  --accent-2: #2fd3b8;
+  --accent-3: #8a91a3;
 
-  --r-plate: 10px;
-  --r-soft: 6px;
-  --r-pill: 4px;
-  --slant: -9deg;
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 8px 24px rgba(0, 0, 0, 0.35);
+  --shadow-lift: 0 2px 4px rgba(0, 0, 0, 0.4), 0 20px 48px rgba(0, 0, 0, 0.6);
+
+  --r-plate: 16px;
+  --r-soft: 12px;
+  --r-pill: 999px;
 }
 
 @theme inline {
@@ -60,13 +52,14 @@
   --radius-plate: var(--r-plate);
   --radius-soft: var(--r-soft);
 
-  --font-display: var(--font-display), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-display), ui-serif, Georgia, serif;
   --font-sans: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
-  --font-mono: var(--font-mono), ui-monospace, SFMono-Regular, monospace;
+  --font-mono: var(--font-sans), ui-monospace, SFMono-Regular, monospace;
 }
 
 html {
   -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
   scroll-behavior: smooth;
   color-scheme: dark;
 }
@@ -83,6 +76,44 @@ body {
 
 main { position: relative; z-index: 1; }
 
+/* ---------------------------------------------------------------------------
+   Base: touch + typographic defaults
+   ------------------------------------------------------------------------ */
+@layer base {
+  /* No 300 ms double-tap zoom on controls; keeps taps immediate. */
+  button, a, input, textarea, select, summary {
+    touch-action: manipulation;
+  }
+
+  /* Editorial text defaults: no orphans, balanced headings. */
+  p { text-wrap: pretty; }
+  h1, h2, h3, h4 { text-wrap: balance; }
+
+  /* Superscripts must not push the line apart. */
+  sup {
+    font-size: 0.7em;
+    line-height: 0;
+    position: relative;
+    top: -0.45em;
+    vertical-align: baseline;
+    margin-left: 0.06em;
+  }
+
+  /* Hyphenate only where the column is genuinely narrow. */
+  @media (max-width: 640px) {
+    .t-body, .t-lead { hyphens: auto; }
+  }
+
+  /* Inline links inside prose get a readable underline. Scoped to prose so
+     navigation and .link-rule keep their own treatment. */
+  .t-body a, .t-lead a {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.18em;
+    text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
+  }
+}
+
 ::selection { background: var(--accent); color: var(--accent-ink); }
 
 :focus-visible {
@@ -91,90 +122,84 @@ main { position: relative; z-index: 1; }
   border-radius: 2px;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  html { scroll-behavior: auto; }
-  *, *::before, *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-  }
-}
-
 @layer components {
   /* -------------------------------------------------------------------------
      Type
      ---------------------------------------------------------------------- */
   .t-display {
     font-family: var(--font-display);
-    font-weight: 800;
-    font-style: italic;
-    text-transform: uppercase;
-    font-size: clamp(3.1rem, 10.4vw, 9.25rem);
-    line-height: 0.86;
-    letter-spacing: -0.012em;
+    font-weight: 600;
+    font-style: normal;
+    text-transform: none;
+    font-size: clamp(2.8rem, 7.4vw, 6rem);
+    line-height: 1.02;
+    letter-spacing: -0.04em;
   }
 
   .t-h1 {
     font-family: var(--font-display);
-    font-weight: 800;
-    font-style: italic;
-    text-transform: uppercase;
-    font-size: clamp(2.2rem, 5vw, 4rem);
-    line-height: 0.96;
-    letter-spacing: -0.005em;
+    font-weight: 600;
+    text-transform: none;
+    font-size: clamp(2.3rem, 4.6vw, 3.8rem);
+    line-height: 1.02;
+    letter-spacing: -0.03em;
   }
 
   .t-h2 {
     font-family: var(--font-display);
-    font-weight: 700;
-    font-style: italic;
-    text-transform: uppercase;
-    font-size: clamp(1.6rem, 2.8vw, 2.35rem);
-    line-height: 1;
-    letter-spacing: 0.002em;
+    font-weight: 600;
+    text-transform: none;
+    font-size: clamp(1.7rem, 2.7vw, 2.35rem);
+    line-height: 1.08;
+    letter-spacing: -0.02em;
   }
 
   .t-h3 {
     font-family: var(--font-display);
-    font-weight: 700;
-    text-transform: uppercase;
-    font-size: 1.25rem;
-    line-height: 1.15;
-    letter-spacing: 0.02em;
+    font-weight: 600;
+    text-transform: none;
+    font-size: 1.32rem;
+    line-height: 1.25;
+    letter-spacing: -0.005em;
   }
 
   .t-lead {
-    font-size: clamp(1rem, 1.25vw, 1.1875rem);
+    font-size: clamp(1.05rem, 1.3vw, 1.2rem);
     line-height: 1.65;
     color: var(--paper-2);
   }
 
   .t-body {
-    font-size: 0.9375rem;
+    font-size: 1rem;
     line-height: 1.7;
     color: var(--paper-2);
   }
 
+  /* Optical trim: removes the leading above the caps and below the baseline
+     so display type sits where the layout maths says it does. */
+  @supports (text-box: trim-both cap alphabetic) {
+    .t-display, .t-h1, .t-h2 { text-box: trim-both cap alphabetic; }
+  }
+
   /* -------------------------------------------------------------------------
-     Annotation. One class for every small caps label on the site.
+     Annotation. One class for every small label on the site.
      ---------------------------------------------------------------------- */
   .annot {
-    font-family: var(--font-display);
-    font-size: 0.8125rem;
-    font-weight: 600;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
+    font-family: var(--font-sans);
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.01em;
+    text-transform: none;
     color: var(--paper-3);
   }
 
   .annot-bright { color: var(--paper-2); }
 
   .idx {
-    font-family: var(--font-display);
-    font-size: 0.9375rem;
-    font-weight: 700;
-    font-style: italic;
-    letter-spacing: 0.08em;
+    font-family: var(--font-sans);
+    font-size: 0.8125rem;
+    font-weight: 500;
+    letter-spacing: 0.06em;
     color: var(--accent);
     font-variant-numeric: tabular-nums;
   }
@@ -182,84 +207,64 @@ main { position: relative; z-index: 1; }
   /* Big value next to a small label. Hero facts. */
   .stat__value {
     font-family: var(--font-display);
-    font-weight: 700;
-    font-style: italic;
-    text-transform: uppercase;
-    font-size: 1.25rem;
-    letter-spacing: 0.02em;
+    font-weight: 600;
+    text-transform: none;
+    font-size: 1.35rem;
+    letter-spacing: 0;
     color: var(--paper);
   }
 
   /* -------------------------------------------------------------------------
-     Ribbon. The three-colour stripe on the top edge of the nav.
+     Ribbon. Was a three-colour stripe; now a single hairline so the masthead
+     has one quiet edge instead of a logo parade.
      ---------------------------------------------------------------------- */
   .ribbon {
-    height: 3px;
-    background: linear-gradient(
-      90deg,
-      var(--accent) 0 34%,
-      var(--accent-2) 34% 67%,
-      var(--accent-3) 67% 100%
-    );
+    height: 1px;
+    background: var(--stroke);
   }
 
   /* -------------------------------------------------------------------------
-     Section header. A slanted title, then a stripe that fades to the edge.
+     Section header. A label; space does the separating.
      ---------------------------------------------------------------------- */
   .sec-head {
     display: flex;
     align-items: center;
     gap: 1rem;
-    padding-bottom: 0.25rem;
+    padding-bottom: 0.5rem;
   }
 
   .sec-head > h2 {
-    font-size: clamp(1.5rem, 2.4vw, 2rem);
-    font-weight: 800;
-    font-style: italic;
-    letter-spacing: 0.01em;
-    line-height: 1;
-    color: var(--paper);
+    font-family: var(--font-sans);
+    font-size: 0.875rem;
+    font-weight: 500;
+    line-height: 1.2;
+    color: var(--paper-2);
+    white-space: nowrap;
   }
 
-  .sec-head__fill {
-    flex: 1 1 auto;
-    height: 2px;
-    background: linear-gradient(
-      90deg,
-      var(--accent),
-      var(--accent-2) 35%,
-      transparent 90%
-    );
-    opacity: 0.7;
-  }
+  .sec-head__fill { flex: 1 1 auto; }
 
   /* -------------------------------------------------------------------------
-     Pill. Small slanted chip for tags, filters and counters.
+     Pill. Small flat chip for tags, filters and counters.
      ---------------------------------------------------------------------- */
   .pill {
     display: inline-flex;
     align-items: center;
     gap: 0.45rem;
     border-radius: var(--r-pill);
-    background: var(--surface);
-    border: 1px solid var(--stroke);
-    padding: 0.4rem 0.9rem;
-    font-family: var(--font-display);
-    font-size: 0.8125rem;
-    font-weight: 700;
-    font-style: italic;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
+    background: var(--surface-2);
+    padding: 0.45rem 0.95rem;
+    font-size: 0.875rem;
+    font-weight: 500;
     color: var(--paper-2);
     white-space: nowrap;
-    transform: skewX(var(--slant));
   }
 
+  button.pill:active { scale: 0.97; }
+
   .pill-accent {
-    background: var(--accent);
-    border-color: var(--accent);
-    color: var(--accent-ink);
+    background: var(--paper);
+    color: var(--ink);
   }
 
   /* -------------------------------------------------------------------------
@@ -271,41 +276,25 @@ main { position: relative; z-index: 1; }
     overflow: hidden;
     border-radius: var(--r-plate);
     background: var(--surface);
-    border: 1px solid var(--stroke);
-    transition: border-color 0.25s ease,
-      transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    box-shadow: var(--shadow);
   }
 
-  .frame::after {
-    content: "";
-    position: absolute;
-    inset: auto 0 0 0;
-    z-index: 2;
-    height: 4px;
-    background: linear-gradient(90deg, var(--accent), var(--accent-2));
-    transform: scaleX(0);
-    transform-origin: left;
-    transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+  @media (hover: hover) {
+    .group:hover .frame {
+      border-color: var(--paper-3);
+    }
   }
-
-  .group:hover .frame {
-    border-color: var(--paper-3);
-    transform: translateY(-3px);
-  }
-
-  .group:hover .frame::after { transform: scaleX(1); }
 
   .frame img { display: block; }
 
-  /* Kept as a hook so frames can opt out of the hover lift. */
+  /* Kept as a hook so frames can opt out of the hover treatment. */
   .frame-static,
   .group:hover .frame-static {
     transform: none;
   }
 
   /* -------------------------------------------------------------------------
-     Controls. Slanted blocks with a hard two-tone offset that closes when
-     pressed.
+     Controls. Flat blocks. Colour is the only press feedback.
      ---------------------------------------------------------------------- */
   .btn {
     display: inline-flex;
@@ -313,41 +302,40 @@ main { position: relative; z-index: 1; }
     justify-content: center;
     gap: 0.6rem;
     min-height: 3rem;
-    padding: 0 1.6rem;
-    border: 0;
+    padding: 0 1.5rem;
+    border: 1px solid transparent;
     border-radius: var(--r-pill);
-    background: var(--accent);
-    color: var(--accent-ink);
-    font-family: var(--font-display);
-    font-size: 1rem;
-    font-weight: 800;
-    font-style: italic;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    transform: skewX(var(--slant));
-    box-shadow: 4px 4px 0 var(--accent-2);
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: 0.875rem;
+    font-weight: 500;
     cursor: pointer;
-    transition: transform 0.12s ease, box-shadow 0.12s ease,
-      filter 0.18s ease;
+    transition: background 0.18s ease, color 0.18s ease,
+      border-color 0.18s ease, transform 0.12s ease;
   }
 
-  .btn:hover {
-    filter: brightness(1.08);
-    transform: skewX(var(--slant)) translate(-2px, -2px);
-    box-shadow: 6px 6px 0 var(--accent-2);
+  @media (hover: hover) {
+    .btn:hover {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--accent-ink);
+    }
   }
 
   .btn:active {
-    transform: skewX(var(--slant)) translate(3px, 3px);
-    box-shadow: 1px 1px 0 var(--accent-2);
+    background: var(--accent-deep);
+    border-color: var(--accent-deep);
+    color: var(--accent-ink);
+    transform: scale(0.97);
   }
 
   .btn:disabled {
-    opacity: 0.55;
+    opacity: 0.5;
     cursor: not-allowed;
-    filter: none;
-    transform: skewX(var(--slant));
-    box-shadow: 4px 4px 0 var(--accent-2);
+    background: var(--paper);
+    border-color: var(--paper);
+    color: var(--ink);
   }
 
   .btn-ghost {
@@ -356,32 +344,31 @@ main { position: relative; z-index: 1; }
     justify-content: center;
     gap: 0.6rem;
     min-height: 3rem;
-    padding: 0 1.5rem;
+    padding: 0 1.35rem;
     border-radius: var(--r-pill);
-    background: transparent;
-    border: 1px solid var(--stroke);
-    color: var(--paper-2);
-    font-family: var(--font-display);
-    font-size: 1rem;
-    font-weight: 700;
-    font-style: italic;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    transform: skewX(var(--slant));
+    background: var(--surface);
+    border: 1px solid transparent;
+    box-shadow: var(--shadow);
+    color: var(--paper);
+    font-family: var(--font-sans);
+    font-size: 0.875rem;
+    font-weight: 500;
     cursor: pointer;
-    transition: transform 0.12s ease, border-color 0.18s ease,
-      color 0.18s ease, background 0.18s ease;
+    transition: border-color 0.18s ease, color 0.18s ease,
+      background 0.18s ease, transform 0.12s ease;
   }
 
-  .btn-ghost:hover {
-    color: var(--paper);
-    border-color: var(--paper);
-    background: var(--surface);
-    transform: skewX(var(--slant)) translate(-1px, -1px);
+  @media (hover: hover) {
+    .btn-ghost:hover {
+      color: var(--paper);
+      border-color: var(--paper);
+      background: var(--surface);
+    }
   }
 
   .btn-ghost:active {
-    transform: skewX(var(--slant)) translate(1px, 1px);
+    background: var(--surface-2);
+    transform: scale(0.97);
   }
 
   /* Text link with an underline that wipes in. */
@@ -397,14 +384,16 @@ main { position: relative; z-index: 1; }
     left: 0;
     bottom: -3px;
     width: 100%;
-    height: 2px;
+    height: 1px;
     background: var(--accent);
     transform: scaleX(0);
     transform-origin: left;
     transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
   }
 
-  .link-rule:hover::after { transform: scaleX(1); }
+  @media (hover: hover) {
+    .link-rule:hover::after { transform: scaleX(1); }
+  }
 
   /* -------------------------------------------------------------------------
      Form fields. Flat, thin line, accent on focus.
@@ -414,20 +403,21 @@ main { position: relative; z-index: 1; }
     border-radius: var(--r-soft);
     background: var(--surface);
     border: 1px solid var(--stroke);
-    padding: 0.85rem 1.1rem;
+    padding: 0.85rem 1rem;
     font-family: var(--font-sans);
-    font-size: 0.9375rem;
+    font-size: 1rem; /* 16px: below this iOS zooms the page on focus */
     color: var(--paper);
     outline: none;
-    transition: border-color 0.18s ease, background 0.18s ease;
+    transition: border-color 0.18s ease, background 0.18s ease,
+      box-shadow 0.18s ease;
   }
 
   .field::placeholder { color: var(--paper-3); }
 
   .field:focus {
     border-color: var(--accent);
-    background: var(--surface-2);
-    outline: none;
+    background: var(--ink);
+    box-shadow: 0 0 0 1px var(--accent);
   }
 
   textarea.field { resize: vertical; min-height: 8rem; }
@@ -437,23 +427,113 @@ main { position: relative; z-index: 1; }
     height: 1px;
     background: var(--stroke-soft);
   }
+
+  /* Faint square-pitch dot grid. */
+  .dot-grid {
+    background-image: radial-gradient(rgba(255, 255, 255, 0.12) 1px, transparent 1.5px);
+    background-size: 22px 22px;
+  }
+
+  .font-display { font-weight: 600; letter-spacing: -0.02em; }
+
+  /* Blueprint grid: two hairlines, one cell. Faint by construction. */
+  .blueprint {
+    background-image:
+      linear-gradient(to right, var(--stroke-soft) 1px, transparent 1px),
+      linear-gradient(to bottom, var(--stroke-soft) 1px, transparent 1px);
+    background-size: 32px 32px;
+  }
 }
+
+/* ============================================================================
+   MOTION
+   Only opacity, translate, scale and transform move. The individual
+   `translate` and `scale` properties keep entrances, hover lift and press
+   feedback from overwriting each other. Motion runs for every
+   visitor, including those whose system asks for reduced motion: the
+   owner's choice.
+   ========================================================================= */
+:root { --spring: cubic-bezier(0.34, 1.4, 0.5, 1); --out: cubic-bezier(0.22, 1, 0.36, 1); }
+
+@media screen {
+  a, button { transition-property: color, background-color, border-color, opacity, scale, translate, transform, box-shadow; transition-duration: 0.25s; transition-timing-function: var(--out); }
+  button:active, .btn:active, .btn-ghost:active { scale: 0.97; }
+
+  @media (hover: hover) {
+    .btn:hover, .btn-ghost:hover, button.pill:hover { translate: 0 -2px; }
+    main a.group img, main a.group .frame { transition: translate 0.45s var(--spring), box-shadow 0.45s var(--out); }
+    main a.group:hover img, main a.group:hover .frame { translate: 0 -6px; box-shadow: var(--shadow-lift); }
+    main ul > li > .group { transition: translate 0.35s var(--spring); }
+    main ul > li > .group:hover { translate: 6px 0; }
+  }
+
+  /* Page change. No fill-forwards, so no transform is left on the wrapper. */
+  .page-in { animation: page-in 0.45s var(--out) backwards; }
+
+  /* Home hero: one staggered sequence. --i sets the order. */
+  .rise { animation: rise 0.7s var(--out) calc(var(--i, 0) * 80ms) backwards; }
+
+  /* Drifting colour behind the hero. */
+  .blob { animation: drift 16s ease-in-out infinite alternate; }
+  .blob + .blob { animation-duration: 21s; animation-direction: alternate-reverse; }
+
+  /* Scroll reveals. Where scroll timelines are missing, content just shows. */
+  @supports (animation-timeline: view()) {
+    main :is(.sec-head, li, figure, dl > div, section > h2, .reveal),
+    footer :is(nav, ul) {
+      animation: rise linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 80%;
+    }
+    main .reveal-left { animation: from-left linear both; animation-timeline: view(); animation-range: entry 0% entry 80%; }
+    main .reveal-right { animation: from-right linear both; animation-timeline: view(); animation-range: entry 0% entry 80%; }
+
+    .scroll-progress { animation: grow linear both; animation-timeline: scroll(root); }
+  }
+}
+
+.scroll-progress {
+  position: absolute;
+  left: 0;
+  bottom: -1px;
+  width: 100%;
+  height: 2px;
+  background: var(--accent);
+  transform-origin: left;
+  transform: scaleX(0);
+}
+
+@keyframes page-in { from { opacity: 0; translate: 0 14px; } }
+@keyframes rise { from { opacity: 0; translate: 0 28px; } }
+@keyframes from-left { from { opacity: 0; translate: -56px 0; } }
+@keyframes from-right { from { opacity: 0; translate: 56px 0; } }
+@keyframes drift { to { translate: 12% 18%; scale: 1.2; } }
+@keyframes grow { to { transform: scaleX(1); } }
 
 /* ============================================================================
    SEASON — HALLOWEEN
    Switched on by `data-season="halloween"` on <html>, which the inline script
-   in the root layout sets from `site.season`. The theme is a variable swap;
-   the decorations are the `.spooky` elements in components/season/Spooky.tsx,
+   in the root layout sets from `site.season`. The theme is a variable swap; the
+   decorations are the `.spooky` elements in components/season/Spooky.tsx,
    which are in the DOM all year and hidden outside the season.
    ========================================================================= */
 
 html[data-season="halloween"] {
-  --ink: #0c0910;
-  --surface: #17121d;
-  --surface-2: #211a2a;
+  --ink: #121016;
+  --surface: #1a1720;
+  --surface-2: #24202c;
 
   --accent: #ff7a1a;
-  --accent-deep: #c4530a;
+  --accent-deep: #d95f10;
+  --paper: #ebe8df;
+  --paper-2: #b3afa3;
+  --paper-3: #8a857a;
+  --stroke: rgba(235, 232, 223, 0.16);
+  --stroke-soft: rgba(235, 232, 223, 0.08);
+  --shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+  --shadow-lift: 0 18px 44px rgba(0, 0, 0, 0.55);
+  color-scheme: dark;
+
   --accent-ink: #1d0a00;
   --accent-2: #a259ff;
   --accent-3: #9dff3c;
@@ -461,11 +541,11 @@ html[data-season="halloween"] {
 
 html:not([data-season="halloween"]) .spooky { display: none; }
 
-/* Moonlight from the top right, where the moon hangs. */
+/* Warm lantern light from the top right, where the moon hangs. */
 html[data-season="halloween"] body {
   background-image: radial-gradient(
     75% 55% at 88% 0%,
-    color-mix(in srgb, var(--accent-2) 17%, transparent),
+    color-mix(in srgb, var(--accent-2) 7%, transparent),
     transparent 70%
   );
   background-attachment: fixed;
@@ -486,7 +566,7 @@ html[data-season="halloween"] body {
   right: 5vw;
   width: clamp(6.5rem, 16vw, 14rem);
   height: auto;
-  opacity: 0.14;
+  opacity: 0.16;
 }
 
 .spooky-web {
@@ -495,7 +575,7 @@ html[data-season="halloween"] body {
   width: clamp(6.5rem, 16vw, 13rem);
   height: auto;
   color: var(--paper);
-  opacity: 0.22;
+  opacity: 0.18;
 }
 
 .spooky-web--l { left: 0; }
@@ -505,7 +585,7 @@ html[data-season="halloween"] body {
   position: absolute;
   left: 0;
   color: var(--accent-2);
-  opacity: 0.8;
+  opacity: 0.7;
   animation: spooky-fly 26s linear infinite;
 }
 
@@ -524,7 +604,7 @@ html[data-season="halloween"] body {
   flex-direction: column;
   align-items: center;
   color: var(--paper);
-  opacity: 0.6;
+  opacity: 0.5;
   animation: spooky-dangle 6s ease-in-out infinite alternate;
 }
 
@@ -595,11 +675,6 @@ html[data-season="halloween"] body {
 
 @media (max-width: 1023px) {
   html[data-season="halloween"] .spooky-ghost { display: none; }
-}
-
-/* A bat that cannot fly is just a smudge stuck to the left edge. */
-@media (prefers-reduced-motion: reduce) {
-  .spooky-bat { display: none; }
 }
 
 @keyframes spooky-fly {

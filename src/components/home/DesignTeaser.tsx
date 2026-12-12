@@ -1,3 +1,4 @@
+import { Icon } from "@/components/ui/Icon";
 import Link from "next/link";
 import { Container } from "@/components/ui/Container";
 import { Shot } from "@/components/work/Shot";
@@ -38,7 +39,7 @@ export function DesignTeaser() {
               className="annot mt-7 inline-flex items-center gap-2 text-paper transition-colors hover:text-accent"
             >
               Open the archive
-              <span aria-hidden>&rarr;</span>
+              <span aria-hidden><Icon name="arrow-right" /></span>
             </Link>
           </div>
 
@@ -52,7 +53,7 @@ export function DesignTeaser() {
                 <Shot
                   media={project.cover}
                   sizes="(max-width: 640px) 100vw, (max-width: 1024px) 33vw, 260px"
-                  className="border border-rule-soft transition-colors group-hover:border-paper-3"
+                  className="transition-opacity group-hover:opacity-90"
                 />
                 <p className="annot mt-3">
                   {project.category} · {project.year}

@@ -1,6 +1,6 @@
 import type { Project } from "./types";
 
-/* One game's worth of UI, screen by screen. Everything in this file is
+/* One game’s worth of UI, screen by screen. Everything in this file is
    describable from the screens themselves — accurately titled and specified. */
 
 export const projects: Project[] = [
@@ -45,7 +45,7 @@ export const projects: Project[] = [
       "A centred menu cluster with one clear primary action, a reusable plate component, and a 'Press play to start' hint under the fold of the buttons.",
     gallery: [],
     outcome:
-      "Set the gold art-deco component kit — plates, ribbons, icon frames — that the rest of the game's screens are built from.",
+      "Set the gold art-deco component kit — plates, ribbons, icon frames — that the rest of the game’s screens are built from.",
     metrics: [
       { value: "4", label: "Menu destinations" },
       { value: "1", label: "Primary action" },
@@ -323,7 +323,7 @@ export const projects: Project[] = [
       },
       {
         title: "Batch actions",
-        body: "Added dedicated Skip and Claim All buttons so players don't have to claim 50 rewards individually.",
+        body: "Added dedicated Skip and Claim All buttons so players don’t have to claim 50 rewards individually.",
       },
     ],
     solution:
@@ -405,7 +405,7 @@ export const projects: Project[] = [
     overview:
       "A 6-slot daily reward popup with green Claim states, red Locked states, and grey Claimed states.",
     problem:
-      "Generic login rewards fail to motivate players when the final jackpot reward isn't visually exciting.",
+      "Generic login rewards fail to motivate players when the final jackpot reward isn’t visually exciting.",
     process: [
       {
         title: "Three clear visual states",

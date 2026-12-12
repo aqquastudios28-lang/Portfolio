@@ -135,36 +135,24 @@ Loops autoplay muted, pause off-screen, and respect reduced-motion preferences.
 
 ## Design system
 
-Loud condensed italic type, quiet surfaces: one panel deep, 1px rules, small
-radii, no blur. The three accent colours each have one job.
+Clean and dark only: near-black page, raised surfaces, one blue accent, soft
+corners and shadows. Tokens live at the top of `src/app/globals.css`.
 
-| Token | Value | Role |
+| Token | Value | Use |
 | --- | --- | --- |
-| `--ink` | `#0a0c12` | Page |
-| `--surface` | `#12151e` | Panels |
-| `--paper` | `#f7f7f5` | Primary text |
-| `--paper-2` | `#a9adba` | Body copy |
-| `--paper-3` | `#82879a` | Metadata |
-| `--accent` | `#ffe100` | Interaction only |
-| `--accent-2` | `#ff2d87` | Offset shadow, ribbon |
-| `--accent-3` | `#1fe0d0` | Ribbon only |
+| `--ink` | `#0f1115` | Page |
+| `--surface` | `#181b22` | Panels and fields |
+| `--surface-2` | `#22262f` | Chips |
+| `--paper` | `#f2f4f8` | Primary text |
+| `--paper-2` | `#b6bcc9` | Body copy |
+| `--paper-3` | `#8b92a1` | Metadata |
+| `--accent` | `#7b97ff` | Focus, links, current state |
 
-Fonts: Barlow Condensed (display, heavy italic caps), Barlow (body) and
-JetBrains Mono (addresses, values, metadata). Use `.t-display`, `.t-h1`,
-`.t-h2`, `.t-h3`, `.t-lead`, `.t-body`, `.annot` and `.pill` rather than ad-hoc
-sizes.
-
-Standing decisions:
-
-- **Slant means interactive or label.** Body copy is never italic.
-- **Colour is interaction.** Yellow marks what you can press, focus, or the
-  current state. It is not decoration.
-- **Rules, not cards.** Grouping is done with space and a section header.
-- **One motion.** Shared curves and durations; no perpetual animation.
-- **Three colours, three jobs.** Surviving the ribbon is the only place all
-  three accents meet.
-
----
+- **Font:** Geist for everything.
+- **Icons:** `src/components/ui/Icon.tsx`.
+- **Motion:** opacity, translate, scale and transform only. It runs even when the
+  visitor asks for reduced motion (the MOTION block in `globals.css` and
+  `MotionProvider.tsx`).
 
 ## Contact endpoint
 

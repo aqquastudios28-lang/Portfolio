@@ -1,3 +1,4 @@
+import { Icon } from "@/components/ui/Icon";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -112,7 +113,7 @@ export default async function CodeCaseStudyPage({ params }: Params) {
               aria-hidden
               className="inline-block transition-transform group-hover:-translate-x-1"
             >
-              &larr;
+              <Icon name="arrow-left" />
             </span>
             Engineering index
           </Link>
@@ -143,7 +144,7 @@ export default async function CodeCaseStudyPage({ params }: Params) {
                   className="link-rule inline-flex items-center gap-2 text-sm"
                 >
                   Repository
-                  <span aria-hidden>&#8599;</span>
+                  <span aria-hidden><Icon name="arrow-up-right" /></span>
                 </a>
               )}
               {project.site && (
@@ -154,7 +155,7 @@ export default async function CodeCaseStudyPage({ params }: Params) {
                   className="link-rule inline-flex items-center gap-2 text-sm"
                 >
                   Live site
-                  <span aria-hidden>&#8599;</span>
+                  <span aria-hidden><Icon name="arrow-up-right" /></span>
                 </a>
               )}
             </div>
@@ -209,7 +210,7 @@ export default async function CodeCaseStudyPage({ params }: Params) {
           <dl className="mt-10 grid grid-cols-2 gap-x-8 gap-y-8 border-y border-rule py-8 lg:grid-cols-4">
             {project.metrics.map((metric) => (
               <div key={metric.label}>
-                <dd className="font-display text-3xl font-semibold tracking-tight text-accent sm:text-4xl">
+                <dd className="font-display text-3xl tracking-tight text-accent sm:text-4xl">
                   {metric.value}
                 </dd>
                 <dt className="annot mt-2">{metric.label}</dt>
@@ -322,7 +323,7 @@ export default async function CodeCaseStudyPage({ params }: Params) {
                 aria-hidden
                 className="ml-3 inline-block transition-transform group-hover:translate-x-1"
               >
-                &rarr;
+                <Icon name="arrow-right" />
               </span>
             </span>
           </Link>

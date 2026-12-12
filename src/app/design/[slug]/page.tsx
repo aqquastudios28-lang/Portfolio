@@ -1,3 +1,4 @@
+import { Icon } from "@/components/ui/Icon";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -108,7 +109,7 @@ export default async function CaseStudyPage({ params }: Params) {
               aria-hidden
               className="inline-block transition-transform group-hover:-translate-x-1"
             >
-              &larr;
+              <Icon name="arrow-left" />
             </span>
             Design index
           </Link>
@@ -210,7 +211,7 @@ export default async function CaseStudyPage({ params }: Params) {
                     key={metric.label}
                     className="border-t border-rule-soft py-4 sm:border-t-0 sm:py-0"
                   >
-                    <dd className="font-display text-2xl font-semibold tracking-tight text-paper">
+                    <dd className="font-display text-3xl tracking-tight text-paper">
                       {metric.value}
                     </dd>
                     <dt className="annot mt-2">{metric.label}</dt>
@@ -239,7 +240,7 @@ export default async function CaseStudyPage({ params }: Params) {
                 aria-hidden
                 className="ml-3 inline-block transition-transform group-hover:translate-x-1"
               >
-                &rarr;
+                <Icon name="arrow-right" />
               </span>
             </span>
           </Link>

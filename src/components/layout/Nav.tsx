@@ -1,5 +1,6 @@
 "use client";
 
+import { Icon } from "@/components/ui/Icon";
 import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
@@ -51,11 +52,11 @@ export function Nav() {
     pathname === href || (href !== "/" && pathname.startsWith(href + "/"));
 
   return (
-    <header className="sticky top-0 z-50 w-full border-b border-rule bg-ink/85 backdrop-blur-md">
+    <header className="sticky top-0 z-50 w-full border-b border-rule bg-ink">
       <div aria-hidden className="ribbon" />
       <nav
         aria-label="Primary"
-        className="mx-auto flex w-full max-w-[78rem] items-center justify-between px-5 py-3 sm:px-8"
+        className="mx-auto flex w-full max-w-[78rem] items-center justify-between px-5 py-3.5 sm:px-8"
       >
         <Link href="/" className="flex items-center gap-3">
           <Image
@@ -85,7 +86,7 @@ export function Nav() {
                   {isActive(item.href) && (
                     <motion.span
                       layoutId="nav-underline"
-                      className="absolute -bottom-1 left-0 h-[3px] w-full -skew-x-12 bg-accent"
+                      className="absolute -bottom-1 left-0 h-px w-full bg-accent"
                       transition={{ type: "spring", stiffness: 420, damping: 34 }}
                     />
                   )}
@@ -100,21 +101,10 @@ export function Nav() {
           onClick={() => setOpen((v) => !v)}
           aria-expanded={open}
           aria-controls="mobile-menu"
-          className="flex h-11 w-11 items-center justify-center rounded-soft border border-rule bg-surface text-paper transition-colors hover:border-paper-3 md:hidden"
+          className="flex h-11 w-11 items-center justify-center rounded-soft border border-rule text-paper transition-colors hover:border-paper-3 md:hidden"
         >
           <span className="sr-only">{open ? "Close menu" : "Open menu"}</span>
-          <svg
-            aria-hidden
-            width="14"
-            height="14"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-          >
-            {open ? <path d="M6 6l12 12M18 6L6 18" /> : <path d="M3 8h18M3 16h18" />}
-          </svg>
+          <Icon name={open ? "close" : "menu"} className="h-5 w-5" />
         </button>
       </nav>
 
@@ -128,9 +118,16 @@ export function Nav() {
             transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
             className="overflow-hidden border-t border-rule bg-ink md:hidden"
           >
+            {/* Scrolls on short screens: the page behind is locked. */}
+            <div className="max-h-[calc(100dvh-4.5rem)] overflow-y-auto overscroll-contain">
             <ul className="px-5 py-2 sm:px-8">
-              {NAV.map((item) => (
-                <li key={item.href}>
+              {NAV.map((item, i) => (
+                <motion.li
+                  key={item.href}
+                  initial={{ opacity: 0, y: -12 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: i * 0.05 }}
+                >
                   <Link
                     href={item.href}
                     className={cn(
@@ -140,10 +137,10 @@ export function Nav() {
                   >
                     <span className="t-h3">{item.label}</span>
                     <span aria-hidden className="annot">
-                      &rarr;
+                      <Icon name="arrow-right" />
                     </span>
                   </Link>
-                </li>
+                </motion.li>
               ))}
             </ul>
             <div className="px-5 pb-5 sm:px-8">
@@ -151,10 +148,12 @@ export function Nav() {
                 {site.email}
               </a>
             </div>
+            </div>
           </motion.div>
         )}
       </AnimatePresence>
 
+      <div aria-hidden className="scroll-progress" />
       <Drip />
     </header>
   );
