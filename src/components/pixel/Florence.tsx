@@ -14,11 +14,11 @@ export function Florence() {
   useEffect(() => {
     const cv = ref.current!, ctx = cv.getContext("2d")!, box = cv.parentElement!;
     const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    let scene: Scene | undefined, img: ImageData;
+    let scene: Scene | undefined, img: ImageData, px: Uint32Array;
 
     const draw = (t: number) => {
       if (!scene) return;
-      frame(scene, img.data, t);
+      frame(scene, px, t);
       ctx.putImageData(img, 0, 0);
     };
     const size = () => {
@@ -28,6 +28,7 @@ export function Florence() {
       cv.width = W;
       cv.height = H;
       img = ctx.createImageData(W, H);
+      px = new Uint32Array(img.data.buffer);
       scene = build(W, H);
       draw(3);
     };

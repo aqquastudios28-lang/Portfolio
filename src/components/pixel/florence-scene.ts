@@ -1,330 +1,528 @@
-import { bayer, hash, noise, ramp, type RGB } from "./engine";
+import { hash, noise } from "./engine";
 
 /*
- * Florence at dusk, seen from the river. The city is painted once per size;
- * `frame` then moves the water, the lights, the stars and the rower.
- * The sun is low on the right, so right-hand edges catch the light.
+ * Florence at dusk, from the near bank of the Arno.
+ *
+ * Rules of the drawing: flat planes of colour, never speckled; few ramps, shared by everything; each
+ * layer hazier than the one in front; the sun is low on the right, so every right-hand face is lit.
+ * `build` paints the still picture once per size. `frame` adds clouds, water, birds, smoke and lights.
  */
-const SKY = ramp("08161c 0c2230 153344 2c4159 51496a 804f6c b2575f dc6c50 f58f4d ffb95f ffdc93");
-const HILL_FAR = ramp("5b4a68 7a5069 a55c62");
-const HILL = ramp("1f3044 2f3850 4a4059 6d485c");
-const TREE = ramp("0f2430 17303a 27414a 6b4650");
-const PLASTER = [ramp("231f38 33294a 4b3450 6d4354 a55b56 e98a5b"), ramp("26243c 3a3049 57404f 7d5552 b87557 f4a663"), ramp("201d35 2f2745 452f4d 643a50 97504f dd7850")];
-const PLASTER_FAR = ramp("4a3d5c 5d4660 744d62 8f5561 b86a5f f09a62");
-const ROOF = ramp("4a2139 6b2c3f 913b43 b94d45 e06f49 ffa257");
-const ROOF_FAR = ramp("7b4058 95495a b2575a cb6856 e88553 ffb566");
-const MARBLE = ramp("37344f 554a62 7d6472 a88480 d5a88c ffd9a0");
-const GREEN = ramp("1f3040 2b3f4a 3d5254 5d6a5e");
-const DOME = ramp("5a2438 782f3e 9c3c41 c05042 e27146 ff9f52");
-const STONE = ramp("1f1b31 2f2742 473349 694350 a05f55 ef985d");
-const WATER = ramp("0a1c26 10303d 1c4351 3a4a60 6f4e64 b0605c ef8f50 ffcb7c");
-const GLOW = ramp("ffe9ae ffcf72 ffab4a");
-const PANE = ramp("171529 1f1b31")[0];
-const SHUTTER = ramp("23444a 1a343d");
+const c = (h: string) => (0xff000000 | (parseInt(h.slice(4, 6), 16) << 16) | (parseInt(h.slice(2, 4), 16) << 8) | parseInt(h.slice(0, 2), 16)) >>> 0;
+const r = (s: string) => s.split(" ").map(c);
+
+const SKY = r("08161c 0a1c28 0e2535 143146 1e3f57 304c68 4b5573 6b5a79 8e5f7b b26575 d37167 eb8757 faa757 ffc970 ffe59f");
+/* materials: deep, shade, face, light, sunlit side, sunlit edge */
+const OCHRE = r("3a2a46 5d3f54 87595c b27a60 f0a160 ffcf86");
+const ROSE = r("38274a 5a3857 834e5f ad6962 ed8b5b ffba76");
+const CREAM = r("41355a 685268 92757f bf9d8b fdc78a ffe6b6");
+const PLUM = r("2b2445 463554 634861 876267 d8835a ffb070");
+const SIENNA = r("3b2040 622e48 8c414a b3584b ef8049 ffb263");
+const PAINT = [OCHRE, CREAM, ROSE, OCHRE, PLUM, CREAM, SIENNA];
+const ROOF = r("4d223f 792e42 a53f43 cd5845 f4814a ffb965");
+const DOME = r("4a2140 732c42 9c3b43 c25145 ec7747 ffab59");
+const MARBLE = r("4c4562 74627a a38692 cdaba2 ffd59c fff0c8");
+const STONE = r("2c2140 4a3047 6d454e 936052 e08e56 ffbe75");
+const FAR = r("6d5174 80597a 98657c e08c6b");
+const FAR_ROOF = r("93506a b25c6b d2705f f7985f");
+const GREEN = r("16303a 23464a 35605a 5c7d62");
+const PINK = c("a85c69");
+const PANE = c("1c1835"), PANE_SKY = c("51618a");
+const LIT = r("fff0bd ffd77e ffb24f");
+const INK = c("0b1a22");
+const WATER = r("0b1e29 102b38 173a49 22495a 3a5168 5f5a75 95667a d97b67 fdaf5c ffdf93");
+
+/** What the river adds to a reflection: blue-violet, so the warm walls stay warm. */
+const DEPTH = c("1a2f4c");
+
+const mix = (a: number, b: number, k: number) => {
+  const f = (s: number) => Math.round(((a >> s) & 255) + (((b >> s) & 255) - ((a >> s) & 255)) * k);
+  return (0xff000000 | (f(16) << 16) | (f(8) << 8) | f(0)) >>> 0;
+};
+const clamp = (v: number, a = 0, b = 1) => (v < a ? a : v > b ? b : v);
+const R = Math.round;
 
 export type Scene = {
-  W: number; H: number; bank: number; base: Uint8ClampedArray; built: Uint8Array;
-  line: Int16Array; lights: [number, number][]; stars: [number, number][]; sunX: number; sunR: number;
+  W: number; H: number; bank: number; S: number; wide: boolean;
+  /** Finished picture. Where `built` is 0 the sky or the water shows through. */
+  base: Uint32Array; built: Uint8Array;
+  sky: Uint8Array; clouds: { w: number; px: Int8Array; speed: number }[];
+  line: Int16Array; lights: [number, number][]; stars: [number, number][]; smoke: [number, number][]; lamps: number[];
+  sunX: number; sunR: number; seat: [number, number];
 };
 
-const clamp = (v: number, a = 0, b = 1) => (v < a ? a : v > b ? b : v);
-
 export function build(W: number, H: number): Scene {
-  const wide = W > 450;
-  const S = wide ? clamp(W / 680, 0.8, 1.2) : W > 300 ? 0.76 : clamp(W / 270, 0.6, 0.9);
-  const bank = Math.round(H * (wide ? 0.815 : 0.85));
-  const base = new Uint8ClampedArray(W * H * 4), built = new Uint8Array(W * H);
-  const lights: [number, number][] = [], stars: [number, number][] = [];
-  const sunX = Math.round(W * (wide ? 0.915 : 0.93)), sunR = Math.round(31 * S), sunY = bank - Math.round(56 * S);
+  const wide = W > 450, S = wide ? clamp(W / 680, 0.8, 1.15) : W > 300 ? 0.78 : clamp(W / 250, 0.62, 0.9);
+  const bank = R(H * (wide ? 0.81 : 0.845));
+  const base = new Uint32Array(W * H), built = new Uint8Array(W * H), sky = new Uint8Array(W * H);
+  const lights: [number, number][] = [], stars: [number, number][] = [], smoke: [number, number][] = [], lamps: number[] = [];
+  const sunX = R(W * (wide ? 0.918 : 0.9)), sunR = R(29 * S), sunY = bank - R(64 * S);
 
-  const put = (x: number, y: number, c: RGB, solid = 1) => {
-    x = Math.round(x); y = Math.round(y);
-    if (x < 0 || x >= W || y < 0 || y >= H) return;
-    const i = y * W + x;
-    base[i * 4] = c[0]; base[i * 4 + 1] = c[1]; base[i * 4 + 2] = c[2]; base[i * 4 + 3] = 255;
-    if (solid) built[i] = 1;
+  const put = (x: number, y: number, k: number) => {
+    x = R(x); y = R(y);
+    if (x >= 0 && x < W && y >= 0 && y < H) { base[y * W + x] = k; built[y * W + x] = 1; }
   };
-  /* v runs 0..1 along a ramp; neighbouring steps are dithered together */
-  const tone = (r: RGB[], v: number, x: number, y: number, d = 0.8) =>
-    r[clamp(Math.floor(clamp(v, 0, 0.999) * r.length + (bayer(Math.round(x), Math.round(y)) - 0.5) * d), 0, r.length - 1)];
-  const rect = (x: number, y: number, w: number, h: number, c: RGB) => { for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) put(x + i, y + j, c); };
-  const light = (x: number, y: number, s: number) => {
-    x = Math.round(x); y = Math.round(y);
-    if (x >= 0 && x < W && y >= 0 && y < H) { put(x, y, GLOW[Math.floor(s * 3) % 3]); lights.push([y * W + x, s * 97]); }
+  const rect = (x: number, y: number, w: number, h: number, k: number) => { x = R(x); y = R(y); w = R(w); h = R(h); for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) put(x + i, y + j, k); };
+  const lamp = (x: number, y: number, k: number, s = hash(x, y, 77)) => { x = R(x); y = R(y); if (x >= 0 && x < W && y >= 0 && y < H) { put(x, y, k); lights.push([y * W + x, s * 60]); } };
+  /** Short strokes of a neighbouring tone: texture in clusters, never single dots. */
+  const strokes = (x: number, y: number, w: number, h: number, k: number, much: number, seed: number) => {
+    for (let n = 0; n < (w * h * much) / 100; n++) { const l = 2 + Math.floor(hash(n, 3, seed) * 3), sx = x + Math.floor(hash(n, 1, seed) * (w - l)), sy = y + Math.floor(hash(n, 2, seed) * h); if (w > l) rect(sx, sy, l, 1, k); }
   };
+  const ball = (cx: number, cy: number, q: number, f: (d: number, i: number, j: number) => number | null, squeeze = 1) => {
+    for (let j = -Math.ceil(q); j <= q; j++) for (let i = -Math.ceil(q); i <= q; i++) { const d = Math.hypot(i / squeeze, j) / q; if (d <= 1.02) { const k = f(d, i, j); if (k !== null) put(cx + i, cy + j, k); } }
+  };
+  const arch = (x: number, y: number, w: number, h: number, k: number) => { x = R(x); y = R(y); w = R(w); h = R(h); for (let j = 0; j < h; j++) { const cut = j === 0 ? Math.floor(w / 3) : j === 1 && w > 5 ? 1 : 0; rect(x + cut, y - h + j, w - cut * 2, 1, k); } };
 
-  /* ---- sky ---- */
+  /* ================= sky ================= */
   for (let y = 0; y < bank; y++) for (let x = 0; x < W; x++) {
-    const up = y / bank, side = clamp(Math.abs(x - sunX) / (W * (wide ? 0.95 : 1.5))), d = Math.hypot(x - sunX, y - sunY);
-    let v = up ** 2.1 * 0.93 * (1 - side * 0.45) + clamp(1 - (d - sunR) / (85 * S)) ** 2 * 0.3;
-    /* long flat clouds, lit from below near the horizon */
-    const n = noise(x * 0.011, y * 0.075, 61) * 0.62 + noise(x * 0.034, y * 0.17, 63) * 0.38, cut = 0.6 - up * 0.05;
-    if (n > cut && up > 0.14) v += clamp((n - cut) * 5) * (0.05 + 0.13 * up);
-    if (d < sunR) put(x, y, d > sunR - 2 ? SKY[9] : SKY[10], 0);
-    else put(x, y, tone(SKY, clamp(v, 0, 0.94), x, y, 1), 0);
-    if (v < 0.2 && n < cut && hash(x, y, 5) > 0.9982) stars.push([y * W + x, hash(x, y, 6)]);
+    const up = y / bank, d = Math.hypot((x - sunX) * 0.82, y - sunY) / S, far = clamp(Math.abs(x - sunX) / (W * (wide ? 1 : 1.6)));
+    let v = 0.4 + up ** 1.95 * (12.6 - far * 3.2) + clamp(1 - d / 165) ** 2 * 4.6;
+    /* bands meet in long horizontal strokes */
+    v += (noise(x * 0.018, y * 0.9, 31) - 0.5) * 0.85;
+    sky[y * W + x] = clamp(Math.floor(v), 0, 14);
+    if (v < 4.4 && hash(x, y, 5) > 0.9985) stars.push([y * W + x, hash(x, y, 6)]);
+  }
+  for (let j = -sunR; j <= sunR; j++) for (let i = -sunR; i <= sunR; i++) { const y = sunY + j, x = sunX + i, d = Math.hypot(i, j); if (d <= sunR && x >= 0 && x < W && y < bank) sky[y * W + x] = d > sunR - 1.6 * S ? 13 : 14; }
+
+  /* Cumulus: overlapping puffs on a flat base, lit from the sun's side. A pixel stores how far it moves along the sky ramp. */
+  const sheet = (seed: number, list: [x: number, y: number, w: number, h: number][], speed: number) => {
+    const w = W + 160, px = new Int8Array(w * bank);
+    list.forEach(([fx, fy, cw, ch], n) => {
+      const x0 = fx * w, y0 = fy * bank, wd = cw * S, ht = ch * S, puffs = 15 + Math.floor(hash(n, 1, seed) * 8);
+      const P = Array.from({ length: puffs }, (_, i) => { const u = (i + 0.5) / puffs + (hash(n, i, seed) - 0.5) * 0.08, tall = Math.sin(Math.PI * clamp(u * 0.94 + 0.03)) ** 0.8; return { x: x0 + (u - 0.5) * wd, r: ht * (0.16 + 0.84 * tall) * (0.42 + 0.6 * hash(i, n, seed + 1)) }; }).sort((a, b) => b.r - a.r);
+      for (const p of P) for (let j = -Math.ceil(p.r); j <= 0; j++) for (let i = -Math.ceil(p.r * 1.7); i <= p.r * 1.7; i++) {
+        const nx = i / (p.r * 1.7), ny = j / p.r, q = nx * nx + ny * ny; if (q > 1) continue;
+        const X = ((R(p.x + i) % w) + w) % w, Y = R(y0 + j); if (Y < 0 || Y >= bank) continue;
+        const l = nx * 0.8 + ny * -0.42 + (noise(X * 0.16, Y * 0.3, seed) - 0.5) * 0.45 + (j / ht) * -0.18;
+        px[Y * w + X] = l > 0.86 ? 5 : l > 0.52 ? 4 : l > 0.16 ? 3 : l > -0.22 ? 2 : 1;
+      }
+      /* torn underside */
+      for (let j = 1; j < 6 * S; j++) for (let k = 0; k < 4; k++) { const l = wd * (0.4 - j * 0.055) * hash(k, j, seed + n), sx = x0 + (hash(j, k, seed + n) - 0.62) * wd * 0.8; for (let i = 0; i < l; i++) { const X = ((R(sx + i) % w) + w) % w, Y = R(y0 + j); if (Y < bank) px[Y * w + X] = j < 3 ? 2 : 1; } }
+    });
+    return { w, px, speed };
+  };
+  const clouds = [
+    sheet(11, [[0.06, 0.8, 120, 11], [0.24, 0.73, 90, 9], [0.42, 0.79, 130, 12], [0.6, 0.69, 100, 10], [0.79, 0.8, 120, 11], [0.93, 0.72, 90, 9]], 0.5),
+    sheet(23, wide ? [[0.1, 0.57, 170, 21], [0.37, 0.65, 130, 17], [0.5, 0.45, 210, 30], [0.86, 0.5, 230, 34], [0.7, 0.24, 150, 13]] : [[0.12, 0.6, 110, 18], [0.55, 0.56, 130, 22], [0.85, 0.67, 110, 18]], 0.95),
+  ];
+
+  /* ================= mountains and hills ================= */
+  const range = (seed: number, y0: number, amp: number, len: number, k: number[], rough: number) => {
+    const f = (x: number) => (noise(x / len, 1.7, seed) * 0.62 + noise(x / (len * 0.42), 4.1, seed) * 0.28 + noise(x / (len * 0.16), 8.3, seed) * rough) * amp;
+    for (let x = 0; x < W; x++) { const top = R(bank - y0 - f(x)); for (let y = top; y < bank; y++) { const d = y - top, a = f(x - 2 - d * 0.7), b = f(x + 2 + d * 0.7); put(x, y, d < 1 ? k[2] : a > b + d * 0.1 ? k[1] : k[0]); } }
+    return f;
+  };
+  range(71, 30 * S, 46 * S, 105 * S, r("6a5a7c 8a637f b8707a"), 0.06);
+  range(72, 20 * S, 38 * S, 78 * S, r("55506f 735a76 a56676"), 0.08);
+  const hillBase = 11 * S, hill = range(73, hillBase, 36 * S, 90 * S, r("33425a 4d4f66 7a5a6b"), 0.05);
+  const ground = (x: number) => bank - hillBase - hill(x);
+  const cypress = (x: number, y: number, h: number) => { x = R(x); y = R(y); for (let j = 0; j < h; j++) { const w = Math.min(j * 0.36 + 0.3, h * 0.17, (h - j) * 0.6); for (let i = -R(w); i <= R(w); i++) put(x + i, y - h + j, i === R(w) && w >= 1 ? GREEN[3] : i <= 0 ? GREEN[0] : GREEN[1]); } };
+  const bush = (x: number, y: number, q: number) => ball(x, y, q, (d, i, j) => (j > q * 0.5 ? null : (i - j) / q > 0.75 ? GREEN[3] : (i - j) / q > 0 ? GREEN[2] : GREEN[1]), 1.5);
+  for (let i = 0; i < W / 13; i++) {
+    const x = (i + hash(i, 1, 51)) * 13, y = ground(x) + 2 + hash(i, 9, 51) * 12 * S, k = hash(i, 2, 51);
+    if (k < 0.2) { const w = 9 + Math.floor(hash(i, 3, 51) * 6); rect(x, y - 6, w, 7, c("a87b7c")); rect(x + w - 3, y - 6, 3, 7, c("ffbe80")); rect(x - 1, y - 8, w + 2, 2, c("b95f63")); rect(x, y - 9, w, 1, c("ee8b62")); rect(x + 2, y - 4, 1, 2, PANE); lamp(x + 5, y - 4, LIT[1]); lamp(x + 5, y - 3, LIT[1]); cypress(x - 3, y + 1, 13); cypress(x + w + 2, y + 2, 10); }
+    else if (k < 0.6) for (let q = 0; q < 2 + k * 5; q++) cypress(x + q * 3.6, y + 2 + hash(i, q, 52) * 3, R((9 + hash(q, i, 53) * 8) * (0.7 + S * 0.3)));
+    else { bush(x, y, 3 + hash(i, 4, 51) * 2); bush(x + 6, y + 2, 2.5); }
   }
 
-  /* ---- hills: far ridge, then the one with villas and cypresses ---- */
-  const far = (x: number) => bank - (24 + 20 * noise(x * 0.012, 3, 41) + 5 * noise(x * 0.05, 8, 42)) * S * (wide ? 1.25 : 1);
-  const near = (x: number) => bank - (16 + 22 * noise(x * 0.016 + 4, 5, 43) + 4 * noise(x * 0.07, 2, 44)) * S * (wide ? 1.15 : 1);
-  for (let x = 0; x < W; x++) {
-    const warm = 1 - clamp(Math.abs(x - sunX) / (W * 0.8));
-    for (let y = Math.round(far(x)); y < bank; y++) put(x, y, tone(HILL_FAR, warm * 0.8 + (y - far(x) < 2 ? 0.25 : 0), x, y), 1);
-    for (let y = Math.round(near(x)); y < bank; y++) put(x, y, tone(HILL, 0.1 + warm * 0.55 + (y - near(x) < 2 ? 0.2 : 0) + (noise(x * 0.12, y * 0.3, 45) - 0.5) * 0.4, x, y), 1);
-  }
-  const cypress = (x: number, y: number, h: number) => { for (let j = 0; j < h; j++) { const w = Math.max(0, Math.sin(Math.PI * Math.min(1, (j / h) * 0.86 + 0.06)) * h * 0.17); for (let i = -Math.round(w); i <= Math.round(w); i++) put(x + i, y - h + j, i >= w - 0.6 && w > 1 ? TREE[3] : i < 0 ? TREE[0] : TREE[1]); } };
-  for (let i = 0; i < W / 15; i++) {
-    const x = hash(i, 1, 51) * W, y = near(x) + 3;
-    if (hash(i, 2, 51) < 0.24) { rect(x, y - 6, 11, 7, PLASTER_FAR[3]); rect(x + 9, y - 6, 2, 7, PLASTER_FAR[5]); rect(x - 1, y - 8, 13, 2, ROOF_FAR[3]); light(x + 3, y - 3, hash(i, 4, 51)); cypress(x - 4, y + 2, 13); cypress(x + 15, y + 2, 11); }
-    else for (let k = 0; k < 1 + hash(i, 3, 51) * 4; k++) cypress(x + k * 4, y + 3 + hash(i, k, 52) * 3, (8 + hash(k, i, 53) * 8) * (0.7 + S * 0.3));
-  }
-
-  /* ---- houses ---- */
-  function house(x: number, w: number, h: number, by: number, seed: number, hazy: boolean) {
-    const P = hazy ? PLASTER_FAR : PLASTER[Math.floor(hash(seed, 1, 71) * 3)], R = hazy ? ROOF_FAR : ROOF, top = by - h;
-    const side = Math.max(1, Math.round(w * 0.13));
-    for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
-      const up = 1 - j / h;
-      put(x + i, top + j, i >= w - side ? tone(P, 0.66 + up * 0.3, x + i, top + j) : j < 1 ? P[0] : tone(P, 0.16 + up * 0.3 + (i / w) * 0.12, x + i, top + j));
-    }
-    /* a tiled roof seen from the eaves, wider at the bottom */
-    const rh = Math.round(3 + hash(seed, 2, 71) * 3);
-    for (let j = 0; j < rh; j++) { const inset = Math.round((rh - 1 - j) * 1.6) - 1; for (let i = inset; i < w - inset; i++) { const u = i / w; put(x + i, top - rh + j, j === 0 ? R[u > 0.4 ? 5 : 4] : tone(R, 0.18 + u * 0.5 + ((x + i) % 3 === 0 ? -0.14 : 0.05), x + i, top + j, 0.5)); } }
-    if (hash(seed, 3, 71) < 0.4) { const cx = x + Math.round(w * (0.25 + hash(seed, 4, 71) * 0.4)); rect(cx, top - rh - 3, 3, 4, P[1]); rect(cx + 2, top - rh - 3, 1, 4, P[4]); rect(cx - 1, top - rh - 4, 5, 1, R[3]); }
-    /* windows in rows, some with shutters, some lit */
-    const gx = hazy ? 5 : 6, gy = hazy ? 7 : 9, n = Math.max(1, Math.floor((w - side - 3) / gx)), pad = Math.round((w - side - (n - 1) * gx - 2) / 2);
-    for (let j = 4; j < h - 5; j += gy) for (let i = 0; i < n; i++) {
-      const wx = x + pad + i * gx, wy = top + j, s = hash(wx, wy, seed), ht = hazy ? 2 : 4;
-      if (s < 0.3) { for (let a = 0; a < 2; a++) for (let q = 0; q < ht; q++) light(wx + a, wy + q, s * 3.3); }
-      else rect(wx, wy, 2, ht, PANE);
-      if (!hazy) { if (s > 0.12) { rect(wx - 1, wy, 1, ht, SHUTTER[0]); rect(wx + 2, wy, 1, ht, SHUTTER[1]); } rect(wx - 1, wy + ht, 4, 1, P[4]); }
-    }
-  }
-  function row(from: number, to: number, by: number, lo: number, hi: number, seed: number, hazy: boolean) {
-    for (let x = from, k = 0; x < to; k++) {
-      const w = Math.round((13 + hash(k, 1, seed) * 17) * (0.55 + S * 0.45)), h = Math.round((lo + hash(k, 2, seed) * (hi - lo)) * S);
-      house(Math.round(x), w, h, by, seed * 100 + k, hazy);
+  /* ================= the city behind: a sea of roofs ================= */
+  const left = wide ? R(W * 0.3) : -6;
+  const roofs = (by: number, lo: number, hi: number, seed: number, haze: number) => {
+    const F = FAR.map((k) => mix(k, SKY[8], haze)), T = FAR_ROOF.map((k) => mix(k, SKY[9], haze));
+    for (let x = left + hash(1, 1, seed) * 10, n = 0; x < W + 8; n++) {
+      const w = R((10 + hash(n, 1, seed) * 13) * (0.5 + S * 0.5)), h = R((lo + hash(n, 2, seed) * (hi - lo)) * S), y = by - h, side = Math.max(2, R(w * 0.25)), X = R(x);
+      rect(X, y, w - side, h, F[n % 3]); rect(X + w - side, y, side, h, F[3]);
+      for (let j = 0; j < 3; j++) { rect(X - 1 + j, y - 1 - j, w - side + 1 - j, 1, T[j === 2 ? 2 : 1 - (j & 1)]); rect(X + w - side, y - 1 - j, side + 1 - j, 1, T[3]); }
+      for (let i = 2; i < w - side - 2; i += 4) for (let j = 3; j < h - 3; j += 6) { const s = hash(X + i, j, seed); if (s < 0.24) lamp(X + i, y + j, LIT[1]); else rect(X + i, y + j, 1, 2, mix(PANE, F[0], 0.35 + haze)); }
+      if (hash(n, 5, seed) < 0.35) { rect(X + 3, y - 6, 2, 3, F[2]); rect(X + 2, y - 7, 4, 1, T[2]); }
       x += w - 1;
     }
-  }
+  };
+  roofs(bank, 34, 46, 3, 0.42);
 
-  /* ---- landmarks, measured in metres ---- */
-  const M = 1.62 * S;
-  /** Upright box: shade on the front, light on the right. */
-  function shaft(x: number, y: number, w: number, h: number, r: RGB[], v = 0.3) {
-    const side = Math.max(1, Math.round(w * 0.16));
-    for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) put(x + i, y - h + j, i >= w - side ? tone(r, 0.86, x + i, y - h + j, 0.4) : tone(r, v + (i / w) * 0.18 + (1 - j / h) * 0.1, x + i, y - h + j));
+  /* ================= landmarks, in metres ================= */
+  const M = 1.62 * S, g = bank - R(6 * S);
+  /** A marble face: field, green frame, pink inlay. */
+  const panel = (x: number, y: number, w: number, h: number, field: number, line: number, inlay?: number) => { x = R(x); y = R(y); w = R(w); h = R(h); rect(x, y, w, h, field); if (w > 4 && h > 4) { rect(x + 1, y + 1, w - 2, 1, line); rect(x + 1, y + h - 2, w - 2, 1, line); rect(x + 1, y + 1, 1, h - 2, line); rect(x + w - 2, y + 1, 1, h - 2, line); if (inlay && w > 8 && h > 8) rect(x + 3, y + 3, w - 6, h - 6, inlay); } };
+  const cornice = (x: number, y: number, w: number, m: number[], lit = w) => { x = R(x); y = R(y); w = R(w); rect(x - 1, y, w + 2, 1, m[4]); rect(x, y + 1, w, 1, m[1]); for (let i = 0; i < w; i += 3) rect(x + i, y + 2, 2, 1, m[i > lit ? 4 : 3]); };
+
+  function smallDome(cx: number, by: number, q: number, tint: number) {
+    for (let y = 0; y < q * 1.05; y++) { const w = q * Math.sqrt(1 - (y / (q * 1.05)) ** 2); for (let i = -R(w); i <= R(w); i++) { const u = i / w; put(cx + i, by - y, mix(DOME[u > 0.55 ? 4 : u > -0.2 ? 3 : 2], SKY[9], tint)); } }
+    rect(cx - 1, by - q * 1.05 - 4, 3, 5, mix(MARBLE[3], SKY[9], tint)); rect(cx, by - q * 1.05 - 6, 1, 2, LIT[1]);
   }
-  function arch(x: number, y: number, w: number, h: number, c: RGB) { x = Math.round(x); y = Math.round(y); for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) if (!(j === 0 && w > 2 && (i === 0 || i === w - 1))) put(x + i, y - h + j, c); }
 
   function duomo(cx: number) {
-    const g = bank, drum = g - 54 * M, R = 26 * M, tall = 37 * M;
-    /* nave, with its lower aisle in front */
-    const nl = Math.round(cx - 86 * M), nw = Math.round(72 * M);
-    shaft(nl, g, nw, Math.round(41 * M), MARBLE, 0.2);
-    for (let j = 0; j < 5 * M; j++) for (let i = -1; i < nw; i++) put(nl + i, g - 41 * M - j, tone(ROOF, 0.4 + (i / nw) * 0.3 + (i % 3 ? 0.05 : -0.12), i, j, 0.5));
-    for (let k = 0; k < 4; k++) { const wx = nl + (9 + k * 17.5) * M, wy = g - 34 * M, r = 2.7 * M; for (let j = -Math.ceil(r); j <= r; j++) for (let i = -Math.ceil(r); i <= r; i++) { const d = Math.hypot(i, j); if (d <= r) put(wx + i, wy + j, d > r - 1.2 ? MARBLE[4] : PANE); } }
-    shaft(nl, g, nw, Math.round(26 * M), MARBLE, 0.28);
-    for (let i = 0; i < nw; i++) { put(nl + i, g - 26 * M, MARBLE[4]); put(nl + i, g - 26 * M - 1, ROOF[3]); put(nl + i, g - 26 * M - 2, ROOF[2]); }
-    /* tribunes: the small half domes at the foot of the big one */
-    for (const [dx, r, k] of [[-25, 15, 0], [27, 15, 1], [2, 17, 2]] as const) {
-      const x = cx + dx * M, w = Math.round(r * 2 * M), by = g - 31 * M;
-      shaft(Math.round(x - w / 2), g, w, Math.round(31 * M), MARBLE, 0.24);
-      for (let i = 0; i < w; i++) { put(x - w / 2 + i, by, MARBLE[4]); if (i % 3 === 1) put(x - w / 2 + i, by + 1, MARBLE[1]); }
-      for (let a = -1; a <= 1; a++) arch(x + a * 8 * M - 1, by + 14 * M, Math.max(2, Math.round(2.4 * M)), Math.round(9 * M), PANE);
-      const h = 11 * M;
-      for (let y = 0; y < h; y++) { const q = r * 0.9 * M * Math.sqrt(1 - (y / h) ** 2); for (let i = -Math.round(q); i <= q; i++) { const u = i / q; put(x + i, by - 1 - y, [-0.5, 0.5].some((e) => Math.abs(i - e * q) < 0.6) ? MARBLE[u > 0 ? 4 : 3] : tone(DOME, 0.25 + (u > 0.5 ? 0.45 : u > -0.5 ? 0.2 : 0) + k * 0.02, x + i, y, 0.6)); } }
+    const drum = g - 53 * M, Q = 27 * M;
+    /* nave: clerestory with round windows, tiled roof, then the lower aisle */
+    const nx = R(cx - 92 * M), nw = R(78 * M), ch = R(13 * M), cy = R(g - 41 * M);
+    rect(nx, cy, nw, ch, MARBLE[2]); rect(nx, cy + ch - 3, nw, 3, MARBLE[1]);
+    for (let j = 0; j < R(5 * M); j++) { rect(nx - 1 + (j >> 1), cy - 1 - j, nw, 1, ROOF[j === R(5 * M) - 1 ? 4 : 2]); for (let i = j % 2; i < nw; i += 4) if (j < 5 * M - 1) put(nx + i, cy - 1 - j, ROOF[1]); }
+    cornice(nx, cy, nw, MARBLE, 0);
+    for (let k = 0; k < 4; k++) { const wx = nx + (10 + k * 19.4) * M; panel(wx - 6 * M, cy + 3, 12 * M, ch - 6, MARBLE[2], GREEN[2]); ball(wx, cy + ch / 2, 3.4 * M, (d) => (d > 0.72 ? MARBLE[4] : d > 0.5 ? GREEN[1] : PANE)); rect(wx - 9.7 * M, cy, 2, ch, MARBLE[3]); }
+    const ay = cy + ch, ah = g - ay;
+    for (let j = 0; j < 4; j++) rect(nx + j, ay + j - 1, nw, 1, ROOF[j === 0 ? 4 : j === 1 ? 3 : 2]);
+    rect(nx, ay + 3, nw, ah, MARBLE[2]); cornice(nx, ay + 3, nw, MARBLE, 0);
+    for (let k = 0; k < 4; k++) { const wx = nx + (10 + k * 19.4) * M; panel(wx - 7 * M, ay + 8, 14 * M, ah, MARBLE[2], GREEN[2]); arch(wx - 2, ay + 10 + 13 * M, 4, 12 * M, MARBLE[4]); arch(wx - 1, ay + 10 + 13 * M, 2, 11 * M, PANE); rect(wx - 9.7 * M, ay + 4, 2, ah, MARBLE[3]); }
+
+    /* tribunes: three half domes gathered round the drum */
+    const tribune = (dx: number, q: number, dark: number) => {
+      const x = cx + dx * M, w = q * M, by = g - 31 * M, F = [[-1, -0.5, 1], [-0.5, 0.4, 2], [0.4, 1, 4]] as const;
+      for (const [a, b, k] of F) { const X = R(x + a * w), Wd = R(x + b * w) - X; rect(X, by, Wd, g - by, MARBLE[Math.max(0, k - (k === 4 ? 0 : dark))]); panel(X + 1, by + 5, Wd - 2, 21 * M, MARBLE[Math.max(0, k - (k === 4 ? 0 : dark))], k === 4 ? MARBLE[3] : GREEN[2]); arch(X + Wd / 2 - 2, by + 20 * M, 4, 13 * M, k === 4 ? MARBLE[5] : MARBLE[3]); arch(X + Wd / 2 - 1, by + 20 * M, 2, 12 * M, PANE); rect(X, by, 1, g - by, MARBLE[k === 4 ? 5 : 3]); }
+      cornice(x - w, by, w * 2, MARBLE, w * 1.4);
+      const h = 12.5 * M;
+      for (let y = 0; y < h; y++) { const e = w * 0.9 * Math.sqrt(1 - (y / h) ** 2); for (let i = -R(e); i <= R(e); i++) { const u = i / e, rib = Math.abs(u + 0.5) * e < 0.7 || Math.abs(u - 0.4) * e < 0.7; put(x + i, by - 1 - y, rib ? MARBLE[u > 0 ? 4 : 3] : DOME[clamp((u < -0.5 ? 1 : u < 0.4 ? 2 : 4) - (u < 0.4 ? dark : 0) + (y > h * 0.8 ? 1 : 0), 0, 5)]); } }
+      rect(x - 1, by - h - 3, 3, 3, MARBLE[4]);
+    };
+    tribune(-24, 14.5, 1); tribune(27, 14.5, 0);
+
+    /* drum: an octagon turned a little, so its four visible faces differ */
+    const E = [-1, -0.877, -0.24, 0.54, 1], tones = [0, 1, 2, 4], dh = g - 30 * M - drum;
+    for (let f = 0; f < 4; f++) {
+      const X = R(cx + E[f] * Q), Wd = R(cx + E[f + 1] * Q) - X, k = tones[f], line = k === 4 ? c("c08a78") : GREEN[f];
+      rect(X, drum, Wd, dh, MARBLE[k]);
+      if (f) { panel(X + 2, drum + 5, Wd - 3, dh - 6, MARBLE[k], line, k === 2 ? mix(MARBLE[2], PINK, 0.35) : undefined); ball(X + Wd / 2, drum + 5 + (dh - 6) / 2, 5.2 * M, (d) => (d > 0.86 ? MARBLE[Math.min(5, k + 2)] : d > 0.66 ? MARBLE[Math.max(0, k - 1)] : d > 0.5 ? GREEN[0] : PANE), f === 2 ? 1 : 0.72); }
+      rect(X, drum, 1, dh, MARBLE[[1, 3, 4, 5][f]]);
     }
-    /* octagonal drum: three faces, each with its round window */
-    const faces = [[-1, -0.42, 0.18], [-0.42, 0.42, 0.42], [0.42, 1, 0.78]] as const;
-    for (let y = Math.round(drum); y < g - 31 * M; y++) for (let i = -Math.round(R); i <= R; i++) {
-      const u = i / R, f = faces.find((q) => u <= q[1]) ?? faces[2], j = y - drum;
-      put(cx + i, y, j < 2 ? MARBLE[u > 0.42 ? 5 : 4] : j < 3.5 ? MARBLE[1] : tone(MARBLE, f[2], cx + i, y, 0.6));
-    }
-    for (const u of [-0.42, 0.42]) for (let y = drum; y < g - 31 * M; y++) put(cx + u * R, y, MARBLE[u > 0 ? 5 : 3]);
-    for (const [u, sq] of [[-0.71, 0.62], [0, 1], [0.71, 0.62]]) { const r = 4.4 * M; for (let j = -Math.ceil(r); j <= r; j++) for (let i = -Math.ceil(r); i <= r; i++) { const d = Math.hypot(i / sq, j); if (d <= r) put(cx + u * R + i, drum + 11.5 * M + j, d > r * 0.72 ? MARBLE[u > 0 ? 5 : 4] : d > r * 0.55 ? GREEN[1] : PANE); } }
-    /* the pointed dome: eight sails, four white ribs in view */
+    cornice(cx - Q, drum + dh, Q * 2, MARBLE, Q * 1.5);
+    tribune(1, 17, 0);
+
+    /* the dome itself: Brunelleschi's pointed profile, an arc of four fifths */
+    const tall = Math.floor(37 * M), arc = Q * 1.62, prof = (y: number) => Math.sqrt(arc * arc - y * y) - (arc - Q);
     for (let y = 0; y <= tall; y++) {
-      const k = y / tall, r = R * 0.985 * Math.sqrt(1 - (k * 0.985) ** 2.15) + 1.2 * M;
-      for (let i = -Math.round(r); i <= Math.round(r); i++) {
-        const u = i / r, rib = [-0.985, -0.42, 0.42, 0.985].some((q) => Math.abs(i - q * r) < 0.85 * Math.max(1, S));
-        const f = u < -0.42 ? 0.12 + (u + 1) * 0.2 : u < 0.42 ? 0.36 + u * 0.2 : 0.66 + (u - 0.42) * 0.34;
-        const holes = Math.abs(u) < 0.045 && [0.24, 0.46, 0.66].some((q) => Math.abs(k - q) < 0.014);
-        put(cx + i, drum - 1 - y, holes ? PANE : rib ? MARBLE[u > 0 ? 5 : u > -0.6 ? 4 : 2] : tone(DOME, f + k * 0.07 - (y % 4 === 0 ? 0.09 : 0), cx + i, drum - y, 0.55));
+      const e = prof(y), k = y / tall;
+      for (let i = -R(e); i <= R(e); i++) {
+        const u = i / e, f = u < E[1] ? 0 : u < E[2] ? 1 : u < E[3] ? 2 : 3, a = E[f], q = (u - a) / (E[f + 1] - a);
+        let t = [0, 1, 2, 4][f];
+        if (f === 1 && q > 0.72 - k * 0.25) t = 2;
+        if (f === 2 && q > 0.6 - k * 0.3) t = 3;
+        if (f === 3 && q > 0.7) t = 5;
+        if (f === 3 && q < 0.16) t = 3;
+        /* tile courses: broken lines that follow the curve */
+        const row = (y + R(q * (1 - q) * 5)) % 5 === 0 && hash(Math.floor((i + y) / 5), y, 17) > 0.35;
+        const hole = f > 0 && Math.abs(q - 0.5) * e * (E[f + 1] - a) < 1 && [0.2, 0.42, 0.62].some((z) => Math.abs(k - z) * tall < 1.1);
+        put(cx + i, drum - 1 - y, hole ? PANE : DOME[clamp(row ? t - 1 : t, 0, 5)]);
       }
+      const rw = Math.max(2, R((2.3 - k * 0.9) * M));
+      E.forEach((u, n) => { const X = R(cx + u * e - (n === 0 ? 0 : n === 4 ? rw : rw / 2)); for (let i = 0; i < rw; i++) put(X + i, drum - 1 - y, MARBLE[n === 0 ? 2 : n === 4 ? 5 : i === rw - 1 ? (n > 2 ? 5 : 4) : n > 2 ? 3 : 2]); });
     }
-    /* lantern, cone, golden ball and cross */
-    const ty = drum - tall, lw = Math.max(5, Math.round(7.4 * M));
-    rect(Math.round(cx - lw / 2 - 1), Math.round(ty - 1), lw + 2, 2, MARBLE[5]);
-    shaft(Math.round(cx - lw / 2), Math.round(ty), lw, Math.round(10 * M), MARBLE, 0.5);
-    for (let i = 1; i < lw - 1; i += 3) arch(cx - lw / 2 + i, ty - 1.5 * M, 1, Math.round(6 * M), PANE);
-    rect(Math.round(cx - lw / 2 - 1), Math.round(ty - 10 * M - 1), lw + 2, 1, MARBLE[5]);
-    for (let y = 0; y < 7 * M; y++) { const r = (lw / 2) * (1 - y / (7 * M)); for (let i = -Math.round(r); i <= r; i++) put(cx + i, ty - 10 * M - 2 - y, tone(MARBLE, 0.5 + (i / (r + 1)) * 0.4, cx + i, y)); }
-    const by = Math.round(ty - 17 * M - 3);
-    rect(Math.round(cx) - 1, by - 2, 3, 3, GLOW[1]); put(cx, by - 1, GLOW[0]);
-    rect(Math.round(cx), by - 7, 1, 5, GLOW[1]); rect(Math.round(cx) - 1, by - 6, 3, 1, GLOW[1]);
+    cornice(cx - Q - 1, drum - 2, Q * 2 + 2, MARBLE, Q * 1.5);
+    /* gallery on the sunny face */
+    for (let i = R(E[3] * Q) + 2; i < Q - 2; i += 3) rect(cx + i, drum + 3, 1, 3, MARBLE[2]);
+
+    /* lantern with its buttresses, cone, ball and cross */
+    const ty = drum - tall, lw = Math.max(5, R(7 * M)), lx = R(cx - lw / 2);
+    rect(lx - 3, ty - 2, lw + 6, 2, MARBLE[3]); rect(lx + lw - 1, ty - 2, 4, 2, MARBLE[5]);
+    rect(lx, ty - 11 * M, lw, 10 * M, MARBLE[2]); rect(lx + lw - 2, ty - 11 * M, 2, 10 * M, MARBLE[5]); rect(lx, ty - 11 * M, 1, 10 * M, MARBLE[1]);
+    for (let i = 2; i < lw - 2; i += 3) arch(lx + i, ty - 3 * M, 2, 7 * M, PANE);
+    for (const [a, k] of [[-2, 2], [lw + 1, 4]]) for (let j = 0; j < 6 * M; j++) put(lx + a + (a < 0 ? 1 : -1) * R(j * 0.12), ty - 2 - j, MARBLE[k]);
+    rect(lx - 1, ty - 11 * M - 1, lw + 2, 1, MARBLE[5]);
+    for (let y = 0; y < 7 * M; y++) { const e = (lw / 2 - 0.5) * (1 - y / (7 * M)); for (let i = -R(e); i <= R(e); i++) put(cx + i, ty - 11 * M - 2 - y, MARBLE[i > e * 0.3 ? 4 : i > -e * 0.4 ? 3 : 1]); }
+    const by = R(ty - 18 * M - 3); rect(cx - 1, by - 2, 3, 3, LIT[2]); rect(cx, by - 2, 2, 2, LIT[0]); rect(cx, by - 8, 1, 6, LIT[1]); rect(cx - 1, by - 6, 3, 1, LIT[1]);
   }
 
   function campanile(cx: number) {
-    const w = Math.round(15 * M), x = Math.round(cx - w / 2), h = Math.round(82 * M), levels = [0, 14, 27, 42, 57, 80];
-    shaft(x, bank, w, h, MARBLE, 0.36);
-    for (const i of [0, w - 1]) for (let y = 0; y < h; y++) put(x + i, bank - y, MARBLE[i ? 5 : 3]); // corner buttresses
-    levels.forEach((m, k) => {
-      const y = Math.round(bank - m * M);
-      rect(x - 1, y - 1, w + 2, 1, MARBLE[4]); rect(x, y, w, 1, GREEN[2]);
-      if (k > 4 || k < 2) return;
-      const top = Math.round(bank - levels[k + 1] * M), ht = Math.round((levels[k + 1] - m) * M * 0.6);
-      /* pairs of slim windows, then one wide triple window at the top */
-      const at = k === 4 ? [0.5] : [0.29, 0.71];
-      for (const u of at) { const aw = Math.max(2, Math.round((k === 4 ? 6.5 : 3) * M)), ax = Math.round(x + u * (w - 1) - aw / 2); arch(ax - 1, y - 3, aw + 2, ht + 1, GREEN[1]); arch(ax, y - 3, aw, ht, PANE); for (let q = 1; q < (k === 4 ? 3 : 2); q++) rect(ax + Math.round((aw * q) / (k === 4 ? 3 : 2)), y - 3 - ht + 2, 1, ht - 2, MARBLE[4]); }
-      rect(x + 2, top + 3, w - 4, 1, GREEN[2]);
-    });
-    const t = Math.round(bank - h);
-    rect(x - 2, t - 3, w + 4, 3, MARBLE[3]); rect(x + w - 1, t - 3, 3, 3, MARBLE[5]); rect(x - 2, t - 4, w + 4, 1, MARBLE[5]);
-    for (let i = -2; i < w + 2; i += 2) put(x + i, t, MARBLE[1]);
-    rect(x, t - 6, w, 2, ROOF[3]); rect(x + 3, t - 7, w - 6, 1, ROOF[4]);
+    const w = R(15.5 * M), x = R(cx - w / 2), h = R(82 * M), side = Math.max(3, R(w * 0.24)), fw = w - side, lv = [0, 18, 31, 44, 57, 79].map((m) => R(g - m * M));
+    for (let k = 0; k < 5; k++) {
+      const y = lv[k + 1], ht = lv[k] - y;
+      rect(x, y, fw, ht, MARBLE[2]); rect(x + fw, y, side, ht, MARBLE[4]);
+      panel(x + 2, y + 4, fw - 3, ht - 5, MARBLE[2], GREEN[2], k < 2 ? mix(MARBLE[2], PINK, 0.4) : undefined);
+      if (k >= 2) {
+        const n = k === 4 ? 1 : 2, aw = k === 4 ? Math.max(6, R(7.5 * M)) : Math.max(3, R(3.2 * M)), ah = ht * (k === 4 ? 0.62 : 0.66);
+        for (let q = 0; q < n; q++) { const ax = R(x + (fw * (q + 0.5)) / n - aw / 2 + (n === 2 ? (q ? -1 : 1) : 0)), ay = y + ht - 4; arch(ax - 1, ay + 1, aw + 2, ah + 2, MARBLE[4]); arch(ax, ay, aw, ah, PANE); for (let z = 1; z < (k === 4 ? 3 : 2); z++) rect(ax + R((aw * z) / (k === 4 ? 3 : 2)), ay - ah + 3, 1, ah - 3, MARBLE[3]); rect(ax, ay - ah * 0.28, aw, 1, MARBLE[2]); }
+        arch(x + fw + 1, y + ht - 4, Math.max(1, side - 2), ht * 0.6, c("b07a72"));
+      }
+      cornice(x, y, w, MARBLE, fw);
+    }
+    rect(x, lv[5], 2, h, MARBLE[1]); rect(x + 1, lv[5], 1, h, MARBLE[3]); rect(x + fw - 1, lv[5], 2, h, MARBLE[3]); rect(x + w - 1, lv[5], 1, h, MARBLE[5]);
+    const t = lv[5]; rect(x - 2, t - 5, fw + 3, 5, MARBLE[3]); rect(x + fw + 1, t - 5, side + 1, 5, MARBLE[5]); for (let i = -1; i < fw; i += 3) rect(x + i, t - 2, 2, 2, MARBLE[1]); rect(x - 2, t - 6, w + 4, 1, MARBLE[5]); rect(x, t - 8, w, 2, ROOF[3]); rect(x + 2, t - 9, w - 4, 1, ROOF[4]);
   }
 
   function palazzo(cx: number) {
-    const w = Math.round(44 * M), h = Math.round(41 * M), x = Math.round(cx - w / 2), top = bank - h;
-    shaft(x, bank, w, h, STONE, 0.34);
-    for (let y = top; y < bank; y += 3) for (let i = (y % 2) * 3; i < w - 6; i += 6) put(x + i, y, STONE[1]); // rough stone
-    const merlon = (mx: number, my: number, mw: number) => {
-      rect(mx, my, mw, 3, STONE[2]); rect(mx + mw - 3, my, 3, 3, STONE[5]);
-      for (let i = 0; i < mw; i++) if (i % 4 < 2) { put(mx + i, my + 3, STONE[1]); put(mx + i, my + 4, STONE[0]); } else put(mx + i, my + 3, STONE[4]);
-      for (let i = 0; i < mw; i += 4) { rect(mx + i, my - 3, 2, 3, STONE[i > mw * 0.7 ? 5 : 3]); }
+    const w = R(42 * M), h = R(42 * M), x = R(cx - w / 2), top = g - h, side = R(w * 0.2), fw = w - side;
+    const walls = (X: number, Y: number, Fw: number, Sd: number, Ht: number, seed: number) => { X = R(X); Y = R(Y); Ht = R(Ht); rect(X, Y, Fw, Ht, STONE[2]); rect(X + Fw, Y, Sd, Ht, STONE[4]); strokes(X, Y, Fw, Ht, STONE[1], 7, seed); strokes(X, Y, Fw, Ht, STONE[3], 4, seed + 1); strokes(X + Fw, Y, Sd, Ht, c("c4744f"), 7, seed + 2); rect(X, Y, 1, Ht, STONE[1]); rect(X + Fw, Y, 1, Ht, STONE[3]); rect(X + Fw + Sd - 1, Y, 1, Ht, STONE[5]); };
+    /* projecting gallery on little arches, square battlements above */
+    const crown = (X: number, Y: number, Fw: number, Sd: number, Ht: number, step: number) => {
+      X = R(X); Y = R(Y); rect(X, Y - Ht, Fw, Ht, STONE[3]); rect(X + Fw, Y - Ht, Sd, Ht, STONE[5]); rect(X, Y - Ht, Fw + Sd, 1, STONE[4]);
+      for (let i = 0; i < Fw + Sd; i += 4) { const k = i >= Fw; rect(X + i, Y - 2, 3, 3, k ? c("a05f4c") : STONE[0]); put(X + i + 1, Y - 3, k ? c("a05f4c") : STONE[0]); if (Ht > 6 && !k) rect(X + i + 1, Y - Ht + 2, 1, 2, i % 12 === 0 ? c("c2464f") : i % 12 === 4 ? c("fff0bd") : c("3f6f7a")); }
+      for (let i = 0; i < Fw + Sd - 1; i += step) { const k = i >= Fw; rect(X + i, Y - Ht - 4, step - 2, 4, k ? STONE[4] : STONE[2]); rect(X + i, Y - Ht - 4, step - 2, 1, k ? STONE[5] : STONE[4]); }
     };
-    merlon(x - 2, top - 3, w + 4);
-    for (const [m, k] of [[29, 0], [17, 1]]) for (let i = 0; i < 6; i++) { const wx = x + (3.6 + i * 6.4) * M, wy = bank - m * M, aw = Math.max(3, Math.round(3 * M)), lit = hash(i, k, 81) < 0.6; arch(wx - 1, wy, aw + 2, Math.round(6.4 * M), STONE[4]); arch(wx, wy, aw, Math.round(5.4 * M), PANE); if (lit) for (let q = 0; q < 4 * M; q++) for (let a = 0; a < aw; a++) if (a !== aw >> 1) light(wx + a, wy - 1 - q, hash(i, k, 82)); }
-    /* Arnolfo's tower: shaft, gallery, open belfry, spire */
-    const tw = Math.round(8.4 * M), tx = Math.round(x + w * 0.52), tt = Math.round(bank - 71 * M);
-    shaft(tx, top - 3, tw, top - 3 - tt, STONE, 0.4);
-    for (const m of [50, 60]) arch(tx + tw / 2 - 1, bank - m * M, 2, Math.round(3.4 * M), PANE);
-    const cr = 2.2 * M; for (let j = -Math.ceil(cr); j <= cr; j++) for (let i = -Math.ceil(cr); i <= cr; i++) if (Math.hypot(i, j) <= cr) put(tx + tw / 2 + i - 0.5, top - 9 * M + j, GLOW[Math.hypot(i, j) > cr - 1 ? 2 : 0]);
-    merlon(tx - 3, tt - 4, tw + 6);
-    const bw = Math.round(5.6 * M), bx = Math.round(tx + (tw - bw) / 2), bh = Math.round(9 * M), bt = tt - 7;
-    rect(bx, bt - bh, bw, bh, PANE); for (let i = 0; i < bw; i += Math.max(2, Math.round(bw / 3))) rect(bx + i, bt - bh, 1, bh, STONE[4]); rect(bx + bw - 1, bt - bh, 1, bh, STONE[5]);
-    rect(bx - 1, bt - bh - 2, bw + 2, 2, STONE[4]);
-    for (let y = 0; y < 8 * M; y++) { const r = (bw / 2) * (1 - y / (8 * M)); for (let i = -Math.round(r); i <= r; i++) put(bx + bw / 2 - 0.5 + i, bt - bh - 3 - y, tone(ROOF, 0.4 + (i / (r + 1)) * 0.5, i, y)); }
-    rect(Math.round(bx + bw / 2 - 0.5), Math.round(bt - bh - 8 * M - 6), 1, 4, GLOW[1]);
-  }
-
-  /** The thin spire of the Badia and other small towers that fill the skyline. */
-  function spire(cx: number, h: number, w: number, tip: number) {
-    const x = Math.round(cx - w / 2), top = bank - h;
-    shaft(x, bank, w, h, PLASTER[1], 0.36);
-    for (let k = 0; k < 2; k++) arch(cx - 1, top + 9 + k * 12, 2, 6, PANE);
-    rect(x - 1, top - 1, w + 2, 1, PLASTER[1][4]);
-    for (let y = 0; y < tip; y++) { const r = (w / 2) * (1 - y / tip); for (let i = -Math.round(r); i <= r; i++) put(cx + i, top - 2 - y, tone(ROOF, 0.35 + (i / (r + 1)) * 0.5, i, y)); }
-  }
-
-  /* ---- Ponte Vecchio ---- */
-  function bridge(x0: number, w: number) {
-    const deck = bank + Math.round(13 * S), foot = deck + Math.round(23 * S), span = w / 3;
-    for (let i = 0; i < w; i++) {
-      const u = ((i % span) / span) * 2 - 1, open = Math.abs(u) < 0.86, lift = open ? Math.sqrt(1 - (u / 0.86) ** 2) * 18 * S : 0;
-      for (let y = deck; y < foot; y++) {
-        if (open && y > foot - lift) continue;
-        const ring = open && y > foot - lift - 2.5;
-        put(x0 + i, y, y === deck ? STONE[4] : ring ? STONE[3] : (Math.floor((y - deck) / 3) * 3 + i) % 7 === 0 ? STONE[0] : tone(STONE, 0.24 + (u > 0.86 ? 0.4 : 0), x0 + i, y));
-      }
+    walls(x, top, fw, side, h, 301);
+    for (const [m, row] of [[27, 0], [15, 1]] as const) {
+      rect(x, g - m * M + 1, fw, 1, STONE[3]); rect(x + fw, g - m * M + 1, side, 1, STONE[5]);
+      for (let i = 0; i < 4; i++) { const wx = R(x + (4.5 + i * 7.9) * M), wy = R(g - m * M), on = hash(i, row, 85) < 0.62; arch(wx - 1, wy + 1, 8, 7.6 * M, STONE[3]); arch(wx, wy, 6, 6.6 * M, on ? LIT[1] : PANE); if (on) { for (let j = 0; j < 5 * M; j++) for (const a of [0, 1, 4, 5]) lamp(wx + a, wy - 1 - j, LIT[j > 3 * M ? 2 : 1], hash(i, row, 86)); } rect(wx + 2.5, wy - 5 * M, 1, 5 * M, STONE[3]); }
+      arch(x + fw + side / 2 - 1, g - m * M, 3, 6 * M, STONE[1]);
     }
-    /* shops hang over the water on wooden brackets; the middle stays open */
-    const mid0 = w * 0.44, mid1 = w * 0.57, up = Math.round(19 * S);
+    crown(x - 2, top + 1, fw + 2, side + 2, 7, 6);
+    const tw = R(9 * M), ts = Math.max(3, R(tw * 0.28)), tx = R(x + w * 0.4), tb = top - 9, tt = R(g - 72 * M);
+    walls(tx, tt, tw - ts, ts, tb - tt, 311);
+    for (const m of [51, 60]) arch(tx + (tw - ts) / 2 - 1, g - m * M, 2, 4 * M, PANE);
+    ball(tx + (tw - ts) / 2, tb - 6 * M, Math.max(3, 2.3 * M), (d) => (d > 0.8 ? STONE[5] : LIT[0])); put(tx + (tw - ts) / 2, tb - 6 * M - 1, STONE[0]); put(tx + (tw - ts) / 2, tb - 6 * M, STONE[0]); put(tx + (tw - ts) / 2 + 1, tb - 6 * M, STONE[0]);
+    crown(tx - 3, tt + 1, tw - ts + 3, ts + 3, 6, 5);
+    const bw = R(6.4 * M), bx = R(tx + (tw - bw) / 2), bb = tt - 8, bh = R(9 * M);
+    rect(bx, bb - bh, bw, bh, SKY[9]); for (const i of [0, R(bw / 2) - 1, bw - 2]) { rect(bx + i, bb - bh, 2, bh, STONE[2]); rect(bx + i + 1, bb - bh, 1, bh, STONE[4]); }
+    crown(bx - 1, bb - bh, bw, 2, 3, 4);
+    for (let y = 0; y < 7 * M; y++) { const e = (bw / 2) * (1 - y / (7 * M)); for (let i = -R(e); i <= R(e); i++) put(bx + bw / 2 + i, bb - bh - 4 - y, ROOF[i > e * 0.2 ? 4 : 2]); }
+    const fx = R(bx + bw / 2), fy = R(bb - bh - 7 * M - 4); rect(fx, fy - 6, 1, 7, LIT[1]); rect(fx + 1, fy - 6, 2, 2, LIT[2]);
+  }
+
+  function santaCroce(cx: number) {
+    const w = R(8.5 * M), side = Math.max(2, R(w * 0.3)), x = R(cx - w / 2), top = R(g - 50 * M), k = (v: number) => mix(v, SKY[10], 0.18);
+    rect(x, top, w - side, g - top, k(STONE[2])); rect(x + w - side, top, side, g - top, k(STONE[4]));
+    for (const m of [33, 42]) { arch(x + 2, g - m * M, 2, 5 * M, PANE); arch(x + w - side - 3, g - m * M, 2, 5 * M, PANE); rect(x - 1, g - (m - 3) * M, w + 2, 1, k(STONE[4])); }
+    rect(x - 1, top - 1, w + 2, 1, k(STONE[5]));
+    for (let y = 0; y < 27 * M; y++) { const e = (w / 2) * (1 - y / (27 * M)); for (let i = -R(e); i <= R(e); i++) put(cx + i, top - 2 - y, k(i > e * 0.25 ? STONE[4] : STONE[2])); }
+    rect(cx, top - 27 * M - 6, 1, 5, LIT[1]);
+  }
+
+  const dx = R(W * (wide ? 0.742 : W > 300 ? 0.69 : 0.62));
+  if (wide) smallDome(R(W * 0.555), g - 24 * M, R(9 * M), 0.35);
+  duomo(dx);
+  campanile(dx - (wide ? 66 : 57) * M);
+  if (wide) { palazzo(Math.max(W * 0.463, W / 2 - 55 + 38 * S)); santaCroce(dx + R(50 * M)); }
+  roofs(bank, 18, 31, 12, 0.12);
+  /* evening haze settles between the old town and the river */
+  for (let y = bank - R(34 * S); y < bank; y++) for (let x = 0; x < W; x++) if (built[y * W + x]) { const k = (y - bank + 34 * S) / (34 * S) + (noise(x * 0.03, y * 0.6, 88) - 0.5) * 0.35; if (k > 0.3) base[y * W + x] = mix(base[y * W + x], c("c9717a"), k > 0.75 ? 0.36 : k > 0.52 ? 0.24 : 0.12); }
+
+  /* ================= the river front ================= */
+  const pane = (x: number, y: number, w: number, h: number, s: number) => {
+    if (s < 0.36) for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) lamp(x + i, y + j, LIT[j === 0 ? 2 : i === 0 ? 0 : 1], s);
+    else { rect(x, y, w, h, PANE); rect(x + w - 1, y, 1, 2, PANE_SKY); }
+  };
+  function house(n: number, x: number, w: number, h: number, kind: number) {
+    const m = PAINT[n % PAINT.length], by = bank - R(4 * S), top = by - h, side = R(w * 0.23), fw = w - side, seed = 500 + n * 13, h0 = hash(n, 1, 61);
+    rect(x, top, fw, h, m[2]); rect(x + fw, top, side, h, m[4]);
+    for (let i = 0; i < fw; i++) { const y = by - R(h * 0.3 + noise(i * 0.3, n, 62) * 4); rect(x + i, y, 1, by - y, m[1]); }
+    strokes(x + 1, top + 3, fw - 2, h * 0.6, m[3], 2.4, seed); strokes(x + fw, top + 6, side, h - 6, mix(m[4], m[3], 0.5), 5, seed + 1);
+    rect(x, top, w, by - top > h ? 0 : 1, m[0]); rect(x, top + 1, fw, 1, m[1]);
+    rect(x, top, 1, h, m[1]); rect(x + fw, top, 1, h, m[3]); rect(x + w - 1, top, 1, h, m[5]);
+    /* floors */
+    const step = 12, nWin = Math.max(1, Math.floor((fw - 3) / 9)), gap = (fw - nWin * 3) / (nWin + 1), shutters = h0 < 0.7;
+    let floor = 0;
+    for (let y = top + 5; y < by - 13; y += step, floor++) {
+      if (floor && kind !== 2) { rect(x, y - 4, fw, 1, m[3]); rect(x + fw, y - 4, side, 1, m[5]); }
+      if (floor === 0 && kind === 1) { /* open loggia under the eaves */
+        rect(x + 1, y - 1, fw - 2, 8, PANE); for (let i = 0; i < fw - 2; i += 5) { rect(x + 1 + i, y - 1, 1, 8, m[4]); put(x + 2 + i, y - 1, m[3]); put(x + i, y - 1, m[3]); } rect(x, y + 5, fw, 2, m[3]); if (h0 < 0.5) lamp(x + fw / 2, y + 2, LIT[1]); continue;
+      }
+      for (let i = 0; i < nWin; i++) {
+        const wx = R(x + gap + i * (3 + gap)), s = hash(wx, y, seed);
+        rect(wx - 1, y - 1, 5, 1, m[3]); pane(wx, y, 3, 5, s); rect(wx - 1, y + 5, 5, 1, m[4]);
+        if (shutters) { rect(wx - 2, y, 2, 5, GREEN[1]); rect(wx - 2, y, 1, 5, GREEN[2]); rect(wx + 3, y, 2, 5, GREEN[0]); if (s > 0.8) rect(wx, y, 3, 3, GREEN[1]); }
+        if (s > 0.44 && s < 0.56) { rect(wx - 1, y + 4, 5, 1, GREEN[2]); put(wx, y + 3, PINK); put(wx + 2, y + 3, c("ff8f7a")); }
+      }
+      if (side > 5) { rect(x + fw + R(side / 2) - 1, y, 2, 5, c("7a4152")); rect(x + fw + R(side / 2) - 1, y + 5, 2, 1, m[5]); }
+      if (floor === 1 && h0 > 0.82) { /* washing on the line */ const cl = r("fff0c8 e86a5a 5fa7a0 ffc65c"); for (let i = 0; i < 4; i++) rect(x + 3 + i * 4, y + 7, 3, 2 + (i % 2), cl[(i + n) % 4]); rect(x + 2, y + 6, 17, 1, m[1]); }
+    }
+    /* street level */
+    const sy = by - 9;
+    rect(x, sy - 2, fw, 1, m[3]);
+    if (kind === 3) { rect(x + 2, sy + 2, fw - 4, 6, LIT[1]); for (let i = 0; i < fw - 4; i += 5) rect(x + 2 + i, sy + 2, 1, 6, m[0]); for (let i = 0; i < fw - 2; i++) rect(x + 1 + i, sy, 1, 2 + ((i >> 1) % 2), i % 4 < 2 ? c("d9504a") : c("fff0c8")); lamps.push(R(x + fw / 2), sy + 4); }
+    else for (let i = 0; i * 10 + 7 < fw; i++) { const dxx = x + 3 + i * 10; arch(dxx - 1, by, 7, 9, m[3]); arch(dxx, by, 5, 8, hash(n, i, 63) < 0.3 ? LIT[2] : PANE); }
+    if (kind === 2) for (let j = top + 2; j < by; j += 5) { rect(x, j, 3, 2, m[3]); rect(x + fw - 3, j, 3, 2, m[3]); }
+    /* roof */
+    if (kind === 4) { /* terrace with plants and a parasol */
+      rect(x - 1, top - 3, fw + 1, 3, m[3]); rect(x + fw, top - 3, side + 1, 3, m[5]); for (let i = 1; i < w - 4; i += 5) bush(x + i + 1, top - 4, 2);
+      const px = x + R(w * 0.45); rect(px, top - 11, 1, 8, m[1]); for (let j = 0; j < 3; j++) for (let i = -6 + j * 2; i <= 6 - j * 2; i++) put(px + i, top - 9 - j, (i + 12) % 4 < 2 ? c("fff0c8") : c("e86a5a"));
+    } else {
+      const rh = 5 + (n % 3);
+      rect(x - 2, top, w + 4, 1, m[0]);
+      for (let j = 0; j < rh; j++) {
+        const a = x - 2 + R(j * 1.1), b = x + fw + R(j * 0.2), e = x + w + 2 - R(j * 1.1), y = top - 1 - j;
+        rect(a, y, b - a, 1, ROOF[j === rh - 1 ? 4 : j === 0 ? 3 : 2]); rect(b, y, e - b, 1, ROOF[j === rh - 1 ? 5 : 4]);
+        if (j > 0 && j < rh - 1) for (let i = a + 1 + (j % 2) * 2; i < b - 1; i += 4) put(i, y, ROOF[1]);
+      }
+      for (let i = x - 2; i < x + w + 2; i += 3) put(i, top - 1, i > x + fw ? ROOF[5] : ROOF[4]);
+      if (h0 > 0.3) { const px = x + R(w * (0.2 + h0 * 0.4)), y = top - rh; rect(px, y - 4, 4, 6, m[1]); rect(px + 4, y - 4, 2, 6, m[4]); rect(px - 1, y - 5, 8, 1, ROOF[4]); rect(px, y - 6, 6, 1, ROOF[2]); if (n % 4 === 1) smoke.push([px + 1, y - 7]); }
+      if (h0 < 0.22) { const px = x + 5, y = top - rh; rect(px, y - 8, 1, 8, INK); rect(px - 2, y - 8, 5, 1, INK); rect(px - 1, y - 6, 3, 1, INK); }
+    }
+  }
+  /* widths and heights chosen by hand: tall next to low, never two alike side by side */
+  const PLAN: [w: number, h: number, kind: number][] = [[26, 36, 0], [34, 44, 1], [20, 33, 0], [38, 40, 2], [24, 50, 0], [30, 34, 3], [22, 43, 1], [40, 37, 2], [27, 46, 0], [21, 32, 4], [33, 42, 0], [25, 37, 3], [36, 47, 2], [23, 35, 0], [30, 41, 1], [20, 48, 0], [35, 36, 4], [28, 43, 0], [24, 33, 3], [32, 45, 1], [26, 38, 0], [37, 41, 2]];
+  for (let x = left - 14, n = 0; x < W + 6; n++) { const [w, h, k] = PLAN[n % PLAN.length], f = wide ? 0.55 + S * 0.45 : 0.62 + S * 0.25, ww = R(w * f); house(n, x, ww, R(h * f * (wide ? 0.86 : 0.8)), k); x += ww; }
+
+  /* embankment: coping, courses of stone, lamps and a flight of steps */
+  const wt = bank - R(4 * S), wb = bank + R(7 * S);
+  for (let x = left - 20; x < W; x++) for (let y = wt; y < wb; y++) { const j = y - wt, sun = x > W * 0.7; put(x, y, j === 0 ? STONE[sun ? 5 : 4] : j === 1 ? STONE[3] : j === 2 ? STONE[0] : (j - 3) % 4 === 3 || (x + ((j - 3) >> 2) * 5) % 10 === 0 ? STONE[1] : j > (wb - wt) * 0.72 ? c("2a2b45") : STONE[2]); }
+  for (let x = wide ? R(W * 0.45) : left + 22; x < W; x += R(47 * S)) { rect(x, wt - 11, 1, 11, INK); rect(x - 1, wt - 1, 3, 1, INK); rect(x - 2, wt - 12, 5, 1, INK); rect(x - 1, wt - 15, 3, 3, LIT[0]); rect(x - 1, wt - 16, 3, 1, INK); lamps.push(x, wt - 14); }
+  if (wide) { const x = R(W * 0.655); for (let i = 0; i < 9; i++) { rect(x + i * 3, wt + 2 + i, 3, 1, STONE[4]); rect(x + i * 3, wt + 3 + i, 3, wb - wt - 3 - i, STONE[1]); } }
+
+  /* ================= Ponte Vecchio ================= */
+  function bridge(x0: number, w: number) {
+    const deck = bank + R(15 * S), foot = deck + R(24 * S), span = w / 3;
+    for (let i = 0; i < w; i++) {
+      const u = ((i % span) / span) * 2 - 1, open = Math.abs(u) < 0.84, lift = open ? Math.sqrt(1 - (u / 0.84) ** 2) * 19 * S : 0, under = foot - lift;
+      for (let y = deck; y < foot; y++) {
+        const j = y - deck; if (open && y > under) continue;
+        const ring = open && y > under - 3, edge = open && y > under - 1;
+        put(x0 + i, y, j === 0 ? STONE[5] : j === 1 ? STONE[3] : edge ? STONE[1] : ring ? (Math.floor(Math.atan2(y - foot, i % span - span / 2) * 13) % 2 ? STONE[4] : STONE[3]) : j === 2 ? STONE[0] : (j - 3) % 4 === 3 || (i + ((j - 3) >> 2) * 4) % 9 === 0 ? STONE[1] : STONE[2]);
+      }
+      /* the pier's pointed foot, lit on its right side */
+      if (!open) for (let y = foot - R(9 * S); y < foot + 2; y++) put(x0 + i, y, u > 0.92 || u < -0.94 ? STONE[4] : u > 0 ? STONE[2] : STONE[3]);
+    }
+    const mid = [w * 0.435, w * 0.565], up = R(20 * S), W3 = [15, 12, 18, 13, 16, 11, 17, 14], shop = [OCHRE, SIENNA, CREAM, ROSE, OCHRE, PLUM, CREAM, SIENNA];
     for (let i = 0, k = 0; i < w; k++) {
-      let n = Math.round((9 + hash(k, 1, 91) * 9) * S);
-      if (i < mid0 && i + n > mid0) n = Math.round(mid0 - i) || 1;
-      if (i >= mid0 && i < mid1) {
-        n = Math.round(mid1 - mid0);
-        const bay = Math.floor(n / 3);
-        for (let q = 0; q < n; q++) for (let y = 0; y < up; y++) { const v = ((q % bay) / bay) * 2 - 1; if (Math.abs(v) > 0.72 || y > up * 0.45 + Math.sqrt(Math.max(0, 1 - (v / 0.72) ** 2)) * up * 0.35) put(x0 + i + q, deck - 1 - y, tone(STONE, 0.5 + (v > 0.7 ? 0.3 : 0), q, y)); }
+      const X = R(x0 + i);
+      if (i >= mid[0] && i < mid[1]) { /* the open middle: three arches full of sunset, and people looking out */
+        const n = R(mid[1] - mid[0]), bay = Math.floor(n / 3);
+        rect(X, deck - up, n + 1, up, CREAM[2]); rect(X, deck - up, n + 1, 1, CREAM[4]);
+        for (let b = 0; b < 3; b++) { arch(X + b * bay + 1, deck - 1, bay - 1, up - 4, CREAM[4]); arch(X + b * bay + 2, deck - 1, bay - 3, up - 5, SKY[11]); rect(X + b * bay + 2, deck - 5, bay - 3, 4, SKY[9]); }
+        rect(X, deck - 3, n + 1, 1, CREAM[4]);
+        for (const p of [4, 7, bay + 6, bay * 2 + 5]) { rect(X + p, deck - 8, 3, 4, p % 2 ? c("1f5a63") : c("5a2c46")); rect(X + p + 1, deck - 10, 2, 2, STONE[0]); }
+        rect(X + 2, deck - 4, n - 3, 3, CREAM[2]); rect(X + 2, deck - 4, n - 3, 1, CREAM[4]);
         i += n; continue;
       }
-      const P = PLASTER[Math.floor(hash(k, 2, 91) * 3)], drop = Math.round(hash(k, 3, 91) * 4), h = up - Math.round(hash(k, 4, 91) * 4), x = Math.round(x0 + i);
-      for (let y = -drop; y < h; y++) for (let q = 0; q < n; q++) put(x + q, deck - 1 - y, q === n - 1 ? P[5] : tone(P, 0.38 + (y / h) * 0.16 + (q / n) * 0.12, x + q, y));
-      for (let q = 1; q < n; q += 4) { put(x + q, deck + drop, STONE[1]); put(x + q, deck + drop + 1, STONE[1]); put(x + q - 1, deck + drop + 2, STONE[0]); }
-      for (let q = 2; q < n - 3; q += 5) { const s = hash(k, q, 92); for (let a = 0; a < 2; a++) for (let b = 0; b < 4; b++) if (s < 0.62) light(x + q + a, deck - 4 - b, s); else put(x + q + a, deck - 4 - b, PANE); rect(x + q - 1, deck - 3, 4, 1, P[5]); rect(x + q - 1, deck - 7, 1, 4, SHUTTER[0]); }
-      for (let q = -1; q <= n; q++) for (let j = 0; j < 2; j++) put(x + q, deck - 1 - h - j, tone(ROOF, 0.45 + (q / n) * 0.3 + (q % 3 ? 0 : -0.14), q, j, 0.4));
+      let n = R(W3[k % 8] * S); if (i < mid[0] && i + n > mid[0] - 5) n = R(mid[0] - i) + 1; if (i + n > w - 6) n = w - i;
+      const m = shop[k % 8], h = up - (k * 5) % 6, drop = 1 + (k * 3) % 4, s2 = 2;
+      rect(X, deck - h, n - s2, h + drop, m[2]); rect(X + n - s2, deck - h, s2, h + drop, m[4]); rect(X, deck - h, 1, h + drop, m[1]); rect(X, deck + drop - 3, n - s2, 3, m[1]);
+      /* the overhanging back rooms and their wooden struts */
+      rect(X, deck - R(h * 0.5), n, 1, m[4]); rect(X, deck - R(h * 0.5) + 1, n, 1, m[0]);
+      for (let q = 1; q < n - 1; q += 4) { put(X + q, deck + drop, STONE[0]); put(X + q, deck + drop + 1, STONE[0]); put(X + q + 1, deck + drop + 1, STONE[1]); put(X + q + 1, deck + drop + 2, STONE[0]); }
+      for (let q = 2; q < n - 5; q += 6) { const s = hash(k, q, 92); pane(X + q, deck - R(h * 0.5) + 3, 3, 4, s * 0.62); rect(X + q - 1, deck - R(h * 0.5) + 7, 5, 1, m[4]); if (s > 0.4) rect(X + q - 1, deck - R(h * 0.5) + 3, 1, 4, GREEN[2]); rect(X + q, deck - h + 3, 2, 3, s > 0.6 ? LIT[2] : PANE); }
+      rect(X - 1, deck - h - 1, n + 1, 1, ROOF[4]); rect(X - 1, deck - h - 2, n + 1, 1, ROOF[2]); for (let q = 0; q < n; q += 3) put(X + q, deck - h - 2, ROOF[1]);
       i += n;
     }
-    /* Vasari's corridor along the top */
-    const ct = deck - up - Math.round(9 * S);
-    for (let i = 0; i < w; i++) {
-      for (let y = 0; y < 8 * S; y++) put(x0 + i, ct + y, tone(PLASTER[1], 0.42 + (i / w) * 0.12 - (y === 0 ? 0.3 : 0), x0 + i, y));
-      for (let j = 0; j < 3; j++) put(x0 + i, ct - 1 - j, j === 2 ? ROOF[4] : tone(ROOF, 0.42 + (i % 3 ? 0.06 : -0.12) + (i / w) * 0.2, i, j, 0.4));
-      if (i % 11 === 5) for (let a = 0; a < 2; a++) for (let b = 0; b < 3; b++) if (hash(i, 3, 93) < 0.55) light(x0 + i + a, ct + 3 + b, hash(i, 4, 93)); else put(x0 + i + a, ct + 3 + b, PANE);
-    }
-    rect(x0 + w - 1, ct, 1, Math.round(8 * S), PLASTER[1][5]);
+    /* Vasari's corridor, a plain cream gallery running over the shops */
+    const ct = deck - up - R(11 * S), chh = R(10 * S);
+    rect(x0, ct, w, chh, CREAM[2]); rect(x0, ct + chh - 2, w, 1, CREAM[3]); rect(x0, ct + chh - 1, w, 1, CREAM[0]); strokes(R(x0), ct + 1, w, chh - 3, CREAM[1], 2.5, 95); rect(x0 + w - 3, ct, 3, chh, CREAM[4]);
+    for (let i = 7; i < w - 6; i += 13) { rect(x0 + i - 1, ct + 2, 5, 5, CREAM[3]); pane(x0 + i, ct + 3, 3, 3, hash(i, 4, 93)); }
+    for (let j = 0; j < 4; j++) { rect(x0, ct - 1 - j, w + 1 - j, 1, ROOF[j === 3 ? 5 : j === 0 ? 4 : 2]); if (j === 1 || j === 2) for (let i = j * 2; i < w; i += 4) put(x0 + i, ct - 1 - j, ROOF[1]); }
   }
+  if (wide) bridge(-7, R(W * 0.42));
 
-  /* ---- put the city together, back to front ---- */
-  const left = wide ? Math.round(W * 0.3) : -4, dx = Math.round(W * (wide ? 0.745 : W > 300 ? 0.69 : 0.6));
-  row(left, W + 10, bank, 30, 46, 3, true);
-  duomo(dx);
-  campanile(dx - (wide ? 60 : 56) * M);
-  if (wide) { palazzo(W * 0.465); spire(W * 0.955, 52 * S, Math.round(10 * S), Math.round(13 * S)); }
-  row(left + 5, W + 10, bank, 22, 36, 12, true);
-  row(left - 6, W + 10, bank - Math.round(3 * S), wide ? 17 : 15, wide ? 32 : 27, 7, false);
-  /* the embankment, with lamps */
-  const wall = Math.round(7 * S);
-  for (let x = left - 8; x < W; x++) for (let y = 0; y < wall; y++) put(x, bank - wall + y, y === 0 ? STONE[4] : y === 1 ? STONE[1] : (x + (y >> 1) * 4) % 9 === 0 ? STONE[0] : tone(STONE, 0.3 + (x / W) * 0.18, x, y));
-  for (let x = left + 9; x < W; x += Math.round(29 * S)) { rect(x, bank - wall - 8, 1, 8, PANE); for (let a = -1; a < 2; a++) for (let b = 0; b < 2; b++) light(x + a, bank - wall - 10 + b, 0.1); }
-  if (wide) bridge(-6, Math.round(W * 0.43));
+  /* ================= our side of the river ================= */
+  const seat: [number, number] = [R(W * (wide ? 0.79 : 0.6)), H - R(wide ? 34 : 30)];
+  for (let x = seat[0] + 5; x < W; x++) for (let y = seat[1]; y < H; y++) { const j = y - seat[1]; put(x, y, j === 0 ? c("e8905e") : j === 1 ? c("70475a") : j === 2 ? c("3b2b45") : j === 3 ? c("150f22") : (j - 4) % 7 === 6 || (x + ((j - 4) / 7 | 0) * 8) % 17 === 0 ? c("150f22") : c("251c35")); }
+  rect(seat[0] + 4, seat[1], 1, H, c("8a5560"));
 
-  /* where the water starts in each column: that is where reflections fold */
+  /* soft light round every lamp, in three clear steps */
+  for (let n = 0; n < lamps.length; n += 2) for (let j = -9; j <= 9; j++) for (let i = -9; i <= 9; i++) { const d = Math.hypot(i, j), x = lamps[n] + i, y = lamps[n + 1] + j, k = d < 2.6 ? 0 : d < 5.2 ? 0.26 : d < 8.6 ? 0.12 : 0; if (k && x >= 0 && x < W && y >= 0 && y < bank + 6 && built[y * W + x]) base[y * W + x] = mix(base[y * W + x], c("ffb45a"), k); }
+
+  /* reflections fold where the water starts in each column */
   const line = new Int16Array(W);
-  for (let x = 0; x < W; x++) { let y = H - 1; while (y > 0 && !built[y * W + x]) y--; line[x] = Math.max(bank, y + 1); }
-  return { W, H, bank, base, built, line, lights, stars, sunX, sunR };
+  for (let x = 0; x < W; x++) { let y = Math.min(H - 1, bank + R(46 * S)); while (y > 0 && !built[y * W + x]) y--; if (x > seat[0] && y >= seat[1] - 1) y = wb - 1; line[x] = Math.max(bank, y + 1); }
+  return { W, H, bank, S, wide, base, built, sky, clouds, line, lights, stars, smoke, lamps, sunX, sunR, seat };
 }
 
-const BOAT = [
-  "........hh..........",
-  "........hh....o.....",
-  ".......wwww..o......",
-  ".......wwwwoo.......",
-  "........wwo.........",
-  "b......bbbo......bbb",
-  "bbbbbbbbbbbbbbbbbbb.",
-  ".bbbbbbbbbbbbbbbbb..",
+/* ================= sprites ================= */
+const CODER = [
+  ".........hhhhh....",
+  "........hhhhhhh...",
+  "........hhhhhhhh..",
+  ".......sshhhkkhh..",
+  ".......csshhkkhR..",
+  ".......csssskkhR..",
+  "........cssshh....",
+  "..........sjjjR...",
+  ".........jjjjjjR..",
+  "........tjjjjjjjR.",
+  "..g....tjjjjjjjjR.",
+  "..gl..tjjJjjjjjjR.",
+  "..gl.sjjJjjjjjjjR.",
+  "...gl.ss.jjjjjjjR.",
+  "...gllllllljjjjjR.",
+  "..pppppppppjjjjjR.",
+  ".pppppppppppppppR.",
+  ".PPPppppppppppPP..",
+  ".pppp.............",
+  ".pppp.............",
+  ".pppp.............",
+  ".pppp.............",
+  "wwwww.............",
+  "wwwwww............",
 ];
-const HULL = ramp("8f3a44 f2c08a f4ead2 d9a066");
+const CODER_C: Record<string, number> = { h: c("2b1c2e"), s: c("d98d72"), c: c("9fe6d6"), k: c("ffb43a"), j: c("1f5a63"), J: c("17434d"), t: c("5fc9bd"), R: c("ffb26a"), g: c("b9fff0"), l: c("7f8fa0"), p: c("2a2745"), P: c("1c1a33"), w: c("f1dcc0") };
+const CAT = [
+  "k..k......",
+  "kkkkR.....",
+  "kekkR.....",
+  "kkkkR.....",
+  ".kkkkR....",
+  ".kkkkkR...",
+  ".kkkkkR...",
+  ".kkkkkkR..",
+  ".kkkkkkR..",
+  ".k.kkkkkkk",
+];
+const CAT_C: Record<string, number> = { k: c("1a1226"), R: c("ffb26a"), e: c("ffd77e") };
+const BOAT = [
+  "..........hh..............",
+  ".........hhhh...p.........",
+  "..........ss....p.........",
+  ".........www...p..........",
+  "........wwwwwssp..........",
+  "........wwwwssp...........",
+  ".........www..p...........",
+  ".........dd..p............",
+  "b........dd..p..........bb",
+  "bb.......dd.p......l...bbb",
+  "bbbbbbbbbbbbbbbbbbbbbbbbb.",
+  ".rrrrrrrrrrrrrrrrrrrrrrrr.",
+  "..bbbbbbbbbbbbbbbbbbbbbb..",
+];
+const BOAT_C: Record<string, number> = { h: c("e8b36a"), s: c("c9806c"), w: c("fff0d0"), d: c("2a2745"), p: c("8a5b52"), b: c("4a2b41"), r: c("c2514a"), l: c("fff0bd") };
 
-/** Copies the still picture and adds everything that moves. */
-export function frame(s: Scene, out: Uint8ClampedArray, t: number) {
-  const { W, H, bank, base, built, line, sunX, sunR } = s;
-  out.set(base);
-  const put = (i: number, c: RGB) => { out[i * 4] = c[0]; out[i * 4 + 1] = c[1]; out[i * 4 + 2] = c[2]; out[i * 4 + 3] = 255; };
-  for (const [i, k] of s.lights) if (Math.sin(t * 0.3 + k) < -0.93) put(i, PANE);
-  for (const [i, k] of s.stars) if (Math.sin(t * (0.6 + k * 1.6) + k * 40) > -0.5) put(i, k > 0.75 ? SKY[10] : HILL_FAR[1]);
+/** Everything that moves. `out` is the picture as packed RGBA. */
+const skies = new WeakMap<Scene, { key: string; px: Uint32Array }>();
+export function frame(s: Scene, out: Uint32Array, t: number) {
+  const { W, H, bank, base, built, sky, clouds, line, sunX, sunR, seat, S } = s;
+  /* sky and drifting clouds */
+  const off = clouds.map((k) => Math.floor(t * k.speed)), key = off.join(), held = skies.get(s);
+  if (held?.key === key) out.set(held.px);
+  else for (let y = 0; y < bank; y++) for (let x = 0; x < W; x++) {
+    const i = y * W + x;
+    if (built[i]) { out[i] = base[i]; continue; }
+    let v = sky[i], d = 0;
+    for (let n = 0; n < 2; n++) { const k = clouds[n], q = k.px[y * k.w + ((((x - off[n]) % k.w) + k.w) % k.w)]; if (q) d = q; }
+    if (d) { const calm = x < W * 0.44 && y < bank * 0.78, high = y < bank * 0.34; v = v >= 13 ? 12 : clamp(v + (calm ? (d > 2 ? 2 : 1) : high ? (d + 1) >> 1 : d), 0, 13); }
+    out[i] = SKY[v];
+  }
+  if (held?.key !== key) skies.set(s, { key, px: out.slice(0, bank * W) });
+  for (const [i, k] of s.stars) if (!built[i] && out[i] === SKY[sky[i]] && Math.sin(t * (0.5 + k * 1.5) + k * 40) > -0.6) out[i] = k > 0.8 ? SKY[14] : k > 0.4 ? SKY[8] : SKY[6];
+  for (const [i, k] of s.lights) if (Math.sin(t * 0.25 + k) < -0.96 && LIT.includes(out[i])) out[i] = PANE;
 
+  /* smoke from a few chimneys */
+  for (const [x0, y0] of s.smoke) for (let n = 0; n < 6; n++) { const q = (t * 0.16 + n / 6) % 1, x = R(x0 + q * 9 + Math.sin(q * 7 + n) * 1.5), y = R(y0 - q * 22), z = q < 0.25 ? 1 : q < 0.7 ? 2 : 1; for (let j = 0; j < z; j++) for (let i = 0; i < z + 1; i++) { const p = (y - j) * W + x + i; if (x + i < W && y - j > 0) out[p] = mix(out[p], SKY[9], 0.55 - q * 0.45); } }
+
+  /* a few swifts */
+  for (let n = 0; n < 7; n++) { const u = ((t * 0.012 + 0.35 + n * 0.018 + hash(n, 1, 9) * 0.03) % 1.2) - 0.1, x = R(W * (1 - u)), y = R(bank * (0.34 + hash(n, 2, 9) * 0.09) + Math.sin(t * 0.6 + n) * 3), f = Math.floor(t * 5 + n * 1.7) % 4; for (const [i, j] of f === 0 ? [[-2, -1], [-1, 0], [0, 0], [1, 0], [2, -1]] : f === 2 ? [[-2, 1], [-1, 0], [0, 0], [1, 0], [2, 1]] : [[-2, 0], [-1, 0], [0, 0], [1, 0], [2, 0]]) if (x + i >= 0 && x + i < W && !built[(y + j) * W + x + i]) out[(y + j) * W + x + i] = SKY[3]; }
+
+  /* the Arno: sky colour, the mirrored city swaying row by row, then a few long glints */
   for (let y = bank; y < H; y++) {
-    const deep = (y - bank) / (H - bank);
+    const deep = (y - bank) / (H - bank), sway = Math.sin(y * 0.55 + t * 1.5) * (0.5 + deep * 1.8) + Math.sin(y * 0.23 - t * 0.8) * (0.4 + deep * 2.2);
+    const len = 16 + deep * 44, drift = t * (2 + deep * 4) * ((y & 2) - 1) + hash(y, 1, 14) * 90, tick = Math.floor(t * 2.5);
+    let cell = -1e9, glint = 0, from0 = 0, to0 = 0, step = -1e9, wob = 0;
     for (let x = 0; x < W; x++) {
       const i = y * W + x;
-      if (built[i]) continue;
-      const wave = noise(x * (0.036 - deep * 0.016) + t * 0.2, y * 0.46 - t * 0.5, 13), slip = Math.round((wave - 0.5) * (2 + deep * 7));
-      const mx = clamp(x + slip, 0, W - 1), from = line[x], my = from - 1 - Math.round((y - from) * 1.25), m = my * W + mx;
-      const dith = (bayer(x, y) - 0.5) * 0.9, side = Math.abs(x - sunX) / W;
-      let v = 2.9 - deep * 1.9 - side * 1.5 + (wave > 0.62 ? 0.8 : 0);
-      const path = 1 - Math.abs(x + slip - sunX) / (sunR * (0.75 + deep * 1.5));
-      if (path > 0 && wave > 0.34 + deep * 0.16) v = 4.6 + path * 3 - deep * 0.6;
-      let c = WATER[clamp(Math.floor(v + dith), 0, 7)];
-      /* the mirrored city shows in the calm bands between ripples */
-      if (my > 0 && built[m] && wave < 0.56 && !(path > 0.35 && wave > 0.42)) {
-        const r = base[m * 4], g = base[m * 4 + 1], b = base[m * 4 + 2], lit = r > 240 && g > 160 && built[m] && b < 190, q = lit ? 0.8 - deep * 0.3 : 0.52 - deep * 0.2;
-        c = [r * q + 6, g * q + 12, b * q + 19];
+      if (built[i]) { out[i] = base[i]; continue; }
+      const sx = clamp(x + R(sway), 0, W - 1), near = Math.abs(x - sunX) / W, from = line[x];
+      let k = WATER[clamp(Math.floor(6.6 - deep * 5.2 - near * 2.4), 1, 6)];
+      const my = from - 1 - R((y - from) * 1.7), m = my * W + sx;
+      if (my > 0 && built[m]) k = mix(base[m], DEPTH, (from > bank + 9 * S ? 0.62 : 0.42) + deep * 0.28);
+      const p = (x + drift) / len, cl = Math.floor(p);
+      if (cl !== cell) { cell = cl; glint = hash(cl, y, 15); from0 = hash(cl, y, 18) * 0.5; to0 = from0 + 0.2 + hash(cl, y, 19) * 0.4; }
+      if (glint > 0.74 && p - cl > from0 && p - cl < to0) k = glint > 0.95 ? mix(k, WATER[7], 0.5) : mix(k, WATER[4], 0.5);
+      /* the sun's road */
+      const road = Math.abs(x + sway - sunX) / (sunR * (0.55 + deep * 1.3));
+      if (road < 1.15) {
+        const st = Math.floor((x + drift) / (6 + deep * 12)); if (st !== step) { step = st; wob = hash(st, y * 7 + (tick >> 1), 16); }
+        const e = road + wob * 0.62; if (e < 1.06) k = e < 0.5 ? WATER[9] : e < 0.8 ? WATER[8] : WATER[7];
       }
-      put(i, c);
+      out[i] = k;
     }
   }
+  /* lamplight trembling on the water */
+  for (let n = 0; n < s.lamps.length; n += 2) for (let j = 0; j < 20 * S; j += 1) { const y = line[clamp(s.lamps[n], 0, W - 1)] + 1 + j; if ((j + Math.floor(t * 3)) % 3 === 2) continue; const w = 1 + Math.floor(hash(j, Math.floor(t * 3), n) * 3), x0 = s.lamps[n] - (w >> 1) + R(Math.sin(j * 0.9 + t * 2)); for (let i = 0; i < w; i++) if (y < H && x0 + i >= 0 && x0 + i < W && !built[y * W + x0 + i]) out[y * W + x0 + i] = mix(out[y * W + x0 + i], LIT[2], 0.75 - (j / (20 * S)) * 0.6); }
 
-  const bx = Math.round(((t * 6 + W * 0.62) % (W + 60)) - 30), by = bank + Math.round((H - bank) * 0.6), pull = Math.floor(t * 1.4) % 2;
-  BOAT.forEach((line_, j) => [...line_].forEach((c, k) => {
-    const x = bx + k + (c === "o" ? pull : 0), y = by + j;
-    if (c !== "." && x >= 0 && x < W && y < H) put(y * W + x, HULL[c === "b" ? 0 : c === "h" ? 1 : c === "w" ? 2 : 3]);
-  }));
+  const sprite = (rows: string[], C: Record<string, number>, x0: number, y0: number) => rows.forEach((row, j) => { for (let i = 0; i < row.length; i++) { const k = C[row[i]], x = x0 + i, y = y0 + j; if (k && x >= 0 && x < W && y >= 0 && y < H) out[y * W + x] = k; } });
+  const span = W * 0.62, bx = R(W * (s.wide ? 0.44 : 0.02) + (Math.sin(t * 0.035 + 0.4) * 0.5 + 0.5) * span * (s.wide ? 0.45 : 0.6)), by = bank + R((H - bank) * 0.36) + (Math.sin(t * 1.3) > 0.4 ? 1 : 0);
+  sprite(BOAT, BOAT_C, bx, by);
+  for (let j = 0; j < 6; j++) for (let i = 2 + j; i < 24 - j; i++) if ((j * 5 + i + Math.floor(t * 2)) % 6 < 3) { const p = (by + 13 + j) * W + bx + i; if (by + 13 + j < H && !built[p]) out[p] = mix(out[p], BOAT_C.b, 0.6); }
+
+  /* a developer on the wall, and the cat that owns it */
+  sprite(CODER, CODER_C, seat[0], seat[1] - 18);
+  const type = Math.floor(t * 6) % 3; if (type) out[(seat[1] - 18 + 13) * W + seat[0] + 5 + type] = CODER_C.s;
+  const cx = seat[0] + 25, cy = seat[1] - 10, blink = Math.sin(t * 0.7) > 0.97;
+  sprite(CAT, blink ? { ...CAT_C, e: CAT_C.k } : CAT_C, cx, cy);
+  for (const [i, j] of Math.sin(t * 1.4) > 0 ? [[10, 9], [11, 8], [11, 7]] : [[10, 9], [11, 9], [12, 8]]) if (cx + i < W) out[(cy + j) * W + cx + i] = CAT_C.k;
 
   /* the picture breaks up into the page below */
-  for (let e = 1; e < 14; e++) for (let x = 0; x < W; x++) if (hash(x >> 1, e >> 1, 21) > (e - 1) / 13) out[((H - e) * W + x) * 4 + 3] = 0;
+  for (let e = 1; e < 16; e++) for (let x = 0; x < W; x++) if (hash(x >> 1, e >> 1, 21) > (e - 1) / 15) out[(H - e) * W + x] = 0;
 }
