@@ -38,12 +38,11 @@ export function WorkIndex() {
         </div>
 
         <h1 className="t-h1 mt-10 max-w-4xl text-paper">
-          Small programs, measured
+          Things I’ve built
         </h1>
         <p className="t-lead mt-4 max-w-2xl">
-          Desktop apps, developer tools and web interfaces, documented with the
-          constraint that shaped them. Every performance number comes from a
-          measurement with a method behind it.
+          Desktop apps, tools, websites and game systems. Open one to see how it
+          works and what I’d still improve.
         </p>
 
         <div className="mt-12 flex flex-wrap items-center justify-between gap-x-8 gap-y-4">

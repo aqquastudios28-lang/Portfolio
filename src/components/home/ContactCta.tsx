@@ -10,11 +10,11 @@ export function ContactCta() {
       <Ghost />
       <Container>
         <h2 className="t-h1 max-w-3xl text-paper">
-          Building something that should be smaller?
+          Got a project in mind?
         </h2>
         <p className="reveal t-lead mt-5 max-w-xl">
-          Tell me what it is, what it runs on, and where it hurts. Every message
-          reaches me directly, and I usually reply within a couple of days.
+          Tell me what you need and what it has to run on. I read every message
+          myself and usually reply within a couple of days.
         </p>
 
         <div className="reveal mt-10 flex flex-wrap items-center gap-3">

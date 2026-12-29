@@ -55,13 +55,12 @@ export function MemoryFootprint() {
         <div className="mt-10 grid gap-12 lg:grid-cols-12 lg:gap-16">
           <div className="lg:col-span-8">
             <h3 className="t-h2 max-w-2xl text-paper">
-              One client, two bills.
+              30 MB instead of 724
             </h3>
             <p className="t-body mt-4 max-w-2xl">
-              Yappuccino was measured against Vesktop — Discord&rsquo;s own web
-              app, in the same Electron shell, with Vencord on top — in four
-              states on the same Windows PC. These are the published numbers,
-              not estimates.
+              I tested Yappuccino against Vesktop, which is Discord&rsquo;s web
+              app with Vencord, on the same Windows PC. Pick a situation to
+              see how much memory each one used.
             </p>
 
             <div

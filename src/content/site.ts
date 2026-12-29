@@ -15,11 +15,11 @@ export const site = {
   role: "Software developer",
 
   /** The homepage statement. One line per array entry. Set at ~120px. */
-  headline: ["Software that", "respects the", "machine"],
+  headline: ["Hi, I’m Cerbis", "I make apps", "and games"],
 
   /** One paragraph under the headline. */
   intro:
-    "I build native desktop apps, developer tools and small web interfaces, mostly in Rust, C# and TypeScript. The work usually starts with something that should be fast, local or readable — and isn’t.",
+    "I’m a developer from Florence. I build desktop apps in Rust and C#, websites, and interfaces for Roblox games. Most of my code is open, so you can check it yourself.",
 
   /**
    * Seasonal theme. "auto" turns Halloween on from 1 October to 2 November
@@ -67,39 +67,39 @@ export const site = {
   capabilities: [
     {
       title: "Native apps",
-      body: "Apps that draw their own window instead of shipping a browser. Rust with Slint and Skia, C# with Avalonia, then the unglamorous part: installers, updates and data that stays on the machine.",
+      body: "Desktop programs for Windows, macOS and Linux, in Rust or C#. They start fast, use little memory and come with an installer and updates.",
     },
     {
       title: "Developer tools",
-      body: "Bridges, extensions and small automations that remove a step from someone’s day. Local-first by default, standard library where possible, and the failure modes written down instead of hidden.",
+      body: "Browser extensions, bridges between programs and scripts that take a boring job off your hands. They run on your own computer whenever possible.",
     },
     {
       title: "Web interfaces",
-      body: "Next.js and React interfaces that are fast by default: static where possible, accessible where it matters, and no dashboard for its own sake. I design the interface as well as build it.",
+      body: "Websites and web apps with Next.js and React. I design them and I build them, for phone and desktop.",
     },
     {
       title: "Game systems",
-      body: "Server-side Lua for FiveM and Roblox: anti-cheat, economy and interface systems that assume the client is lying. Runtime-reloadable modules, permissions, and limits stated plainly.",
+      body: "Lua for FiveM and Roblox: anti-cheat, shops, economy and menus. The server checks everything, so players can’t fake it.",
     },
   ],
 
   /** Working principles. Each one points at a project that proves it. */
   principles: [
     {
-      title: "Measure the claim",
-      body: "When a project carries a number, there is a method behind it: four memory states measured against Vesktop, forty-one headless tests, a launch timed from click to readable messages. If it cannot be repeated, it does not go on the page.",
+      title: "I measure it",
+      body: "Every number on this site comes from a real test. Yappuccino’s memory was measured in four situations on the same PC, and the steps are public.",
     },
     {
-      title: "Keep it local",
-      body: "HearthLens stores match history in SQLite and reads only the game’s logs. The prompt enhancer analyses prompts in the browser. The Unreal bridge runs on localhost with no API key. Data stays where the work happens unless there is a reason to move it.",
+      title: "Your data stays with you",
+      body: "HearthLens keeps your match history on your computer. The prompt enhancer works inside the browser. The Unreal bridge never leaves your PC.",
     },
     {
-      title: "Remove the layer",
-      body: "The fastest code is the runtime you never ship. A Discord client with no browser engine, a bridge with no cloud relay, a handbook with no database. Reach for the smaller architecture before reaching for more hardware.",
+      title: "I keep it light",
+      body: "If a program doesn’t need a browser, a cloud or a database, I leave it out. That is how a Discord client ends up at 30 MB.",
     },
     {
-      title: "Write the limits down",
-      body: "Feature gaps, unsupported platforms and checks that would require trusting the client are documented next to the features. An honest limitation is more useful than a hidden one.",
+      title: "I say what’s missing",
+      body: "What doesn’t work yet is written next to what does, so there are no surprises later.",
     },
   ],
 } as const;
@@ -123,9 +123,9 @@ export type DeveloperEntry = {
 export const about = {
   /** Each string is one paragraph. */
   bio: [
-    "I build software that tries not to waste what it runs on. Native desktop apps, developer tools and small web interfaces, mostly in Rust, C# and TypeScript.",
-    "The projects I keep returning to are replacements. A Discord client with no browser in it. A Hearthstone companion that reads logs instead of touching the game. An anti-cheat you can read and reload while the server is still up. Usually the constraint is more interesting than the feature list.",
-    "I am based in Florence. I work on my own projects and take on work when the problem is clear enough to test. When a project needs an interface I design that too; that is where the Roblox screens come from.",
+    "I’m Cerbis, a developer from Florence. I make desktop apps, websites and Roblox game interfaces.",
+    "I like rebuilding things that feel slow or heavy. That is how I made a Discord client that uses 30 MB, a Hearthstone companion that never touches the game, and an anti-cheat you can update while the server is running.",
+    "I started in 2022 with Roblox interfaces and still design them. I work on my own projects and take on new ones when the idea is clear.",
   ],
 
   /** Grouped tool chips. */

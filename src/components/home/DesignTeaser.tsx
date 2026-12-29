@@ -23,9 +23,7 @@ export function DesignTeaser() {
             </div>
 
             <h3 className="t-h2 mt-4 text-paper">
-              The other half
-              <br />
-              of the job.
+              Roblox interfaces
             </h3>
             <p className="t-body mt-4 max-w-sm">
               The Roblox screens are where the interface work started: menus,

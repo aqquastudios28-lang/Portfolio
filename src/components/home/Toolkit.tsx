@@ -48,7 +48,7 @@ export function Toolkit() {
             </dl>
 
             <p className="mt-6 font-mono text-[11px] leading-5 text-paper-3">
-              Working from {site.location}. Everything on this site is a
+              Everything on this site is a
               project that can be opened, run or read.
             </p>
           </div>
