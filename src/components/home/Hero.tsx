@@ -1,3 +1,4 @@
+import { Florence } from "@/components/pixel/Florence";
 import { Icon } from "@/components/ui/Icon";
 import Link from "next/link";
 import { Container } from "@/components/ui/Container";
@@ -8,10 +9,8 @@ import { featuredCodeProjects } from "@/content/code-projects";
 import { site } from "@/content/site";
 
 /**
- * Opens on the statement, set in the serif at a readable size instead of
- * shouting it in condensed caps. The accent is reserved for things you can
- * press. Lead project arrives
- * uncropped, with one quiet caption row.
+ * Opens on the statement over Florence at dusk, where the work is made.
+ * The lead project follows, uncropped, with one quiet caption row.
  */
 export function Hero() {
   const lead =
@@ -19,56 +18,40 @@ export function Hero() {
     featuredCodeProjects[0];
 
   return (
-    <section className="relative isolate pt-10 pb-16 sm:pt-16 sm:pb-24">
-      {/* Soft colour field. Radial gradients, so there is no blur filter to repaint. */}
-      <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[40rem] overflow-hidden">
-        <div className="blob absolute -top-40 right-[-10%] h-[36rem] w-[36rem] rounded-full bg-[radial-gradient(closest-side,rgba(123,151,255,0.22),transparent)]" />
-        <div className="blob absolute top-20 right-[25%] h-[28rem] w-[28rem] rounded-full bg-[radial-gradient(closest-side,rgba(47,211,184,0.13),transparent)]" />
-      </div>
-      <Container>
-        <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
-          <span className="annot annot-bright">
-            {site.name} — {site.role}
-          </span>
-          <span className="annot">{site.location}</span>
-        </div>
-
-        <h1 className="t-display mt-12 max-w-5xl text-paper sm:mt-16">
-          {site.headline.map((line, i) => (
-            <span key={line} className="rise block" style={{ "--i": i } as React.CSSProperties}>
-              {line}
-            </span>
-          ))}
-        </h1>
-
-        <div className="mt-12 grid gap-10 sm:mt-14 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] lg:gap-20">
-          <div>
-            <p className="rise t-lead max-w-xl" style={{ "--i": 3 } as React.CSSProperties}>{site.intro}</p>
-
-            <div className="rise mt-8 flex flex-wrap items-center gap-3" style={{ "--i": 4 } as React.CSSProperties}>
-              <Link href="/work" className="btn">
-                See the work
-                <span aria-hidden><Icon name="arrow-right" /></span>
-              </Link>
-              <CopyButton
-                text={site.email}
-                label="Copy email"
-              />
-            </div>
-          </div>
-
-          <dl className="rise self-start lg:pt-1" style={{ "--i": 5 } as React.CSSProperties}>
-            {site.facts.map((fact) => (
-              <div
-                key={fact.label}
-                className="flex items-baseline justify-between gap-6 border-b border-rule-soft py-3 first:pt-0 last:border-0"
-              >
-                <dt className="annot">{fact.label}</dt>
-                <dd className="stat__value">{fact.value}</dd>
-              </div>
+    <section className="pb-16 sm:pb-24">
+      <div className="relative isolate min-h-[56rem] sm:min-h-[47rem]">
+        <Florence />
+        <Container className="pt-14 sm:pt-20">
+          <h1 className="t-display max-w-3xl text-paper">
+            {site.headline.map((line, i) => (
+              <span key={line} className="rise block" style={{ "--i": i } as React.CSSProperties}>
+                {line}
+              </span>
             ))}
-          </dl>
-        </div>
+          </h1>
+          <p className="rise mt-9 max-w-lg text-lg leading-relaxed text-paper" style={{ "--i": 3 } as React.CSSProperties}>{site.intro}</p>
+          <div className="rise mt-8 flex flex-wrap items-center gap-3" style={{ "--i": 4 } as React.CSSProperties}>
+            <Link href="/work" className="btn">
+              See the work
+              <span aria-hidden><Icon name="arrow-right" /></span>
+            </Link>
+            <CopyButton
+              text={site.email}
+              label="Copy email"
+            />
+          </div>
+        </Container>
+      </div>
+
+      <Container className="mt-10">
+        <dl className="grid gap-6 sm:grid-cols-3">
+          {site.facts.map((fact) => (
+            <div key={fact.label}>
+              <dt className="annot">{fact.label}</dt>
+              <dd className="stat__value mt-1">{fact.value}</dd>
+            </div>
+          ))}
+        </dl>
       </Container>
 
       {lead ? (

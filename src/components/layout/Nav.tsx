@@ -86,7 +86,7 @@ export function Nav() {
                   {isActive(item.href) && (
                     <motion.span
                       layoutId="nav-underline"
-                      className="absolute -bottom-1 left-0 h-px w-full bg-accent"
+                      className="absolute -bottom-1.5 left-0 h-1 w-full bg-accent"
                       transition={{ type: "spring", stiffness: 420, damping: 34 }}
                     />
                   )}

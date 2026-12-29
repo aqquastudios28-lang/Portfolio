@@ -62,7 +62,7 @@ export function WorkIndex() {
                   aria-pressed={active}
                   className={cn(
                     "pill relative isolate shrink-0 snap-start cursor-pointer",
-                    active ? "text-ink" : "hover:text-paper",
+                    active ? "text-accent-ink" : "hover:text-paper",
                   )}
                 >
                   {active && (
@@ -76,8 +76,8 @@ export function WorkIndex() {
                   {kind}
                   <span
                     className={cn(
-                      "text-[0.5625rem]",
-                      active ? "text-ink/70" : "text-paper-3",
+                      "text-xs",
+                      active ? "text-accent-ink" : "text-paper-3",
                     )}
                   >
                     {count}

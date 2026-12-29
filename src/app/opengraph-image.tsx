@@ -14,10 +14,10 @@ export const contentType = "image/png";
  * you change your name or role in site.ts.
  */
 export default function OgImage() {
-  const ink = "#0f1115";
-  const bone = "#f2f4f8";
-  const boneFaint = "#8b92a1";
-  const rule = "rgba(235,232,223,0.16)";
+  const ink = "#08161c";
+  const bone = "#fbf1d9";
+  const boneFaint = "#9db5b1";
+  const rule = "#1d4653";
 
   return new ImageResponse(
     (

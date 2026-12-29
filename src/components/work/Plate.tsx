@@ -22,7 +22,7 @@ export function Plate({
   return (
     <div
       className={cn(
-        "relative flex flex-col overflow-hidden border border-rule bg-surface",
+        "plate relative flex flex-col overflow-hidden",
         compact ? "min-h-[22rem]" : "min-h-[26rem] sm:min-h-[32rem]",
         className,
       )}

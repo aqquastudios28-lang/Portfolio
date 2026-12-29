@@ -1,5 +1,7 @@
 import type { Metadata, Viewport } from "next";
-import { Geist } from "next/font/google";
+import { GeistPixelSquare } from "geist/font/pixel/square";
+import { GeistSans } from "geist/font/sans";
+import { Backdrop } from "@/components/pixel/Backdrop";
 import { SeasonDecor, SeasonScript } from "@/components/season/Spooky";
 import { Footer } from "@/components/layout/Footer";
 import { Nav } from "@/components/layout/Nav";
@@ -7,19 +9,6 @@ import { LightboxProvider } from "@/components/ui/Lightbox";
 import { MotionProvider } from "@/components/ui/MotionProvider";
 import { about, seo, site } from "@/content/site";
 import "./globals.css";
-
-/* One family for everything; weight and size do the hierarchy. */
-const display = Geist({
-  variable: "--font-display",
-  subsets: ["latin"],
-  display: "swap",
-});
-
-const sans = Geist({
-  variable: "--font-sans",
-  subsets: ["latin"],
-  display: "swap",
-});
 
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
@@ -59,7 +48,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#0f1115",
+  themeColor: "#08161c",
   colorScheme: "dark",
 };
 
@@ -103,7 +92,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${display.variable} ${sans.variable}`}
+      className={`${GeistPixelSquare.variable} ${GeistSans.variable}`}
       /* SeasonScript adds data-season before hydration. */
       suppressHydrationWarning
     >
@@ -113,7 +102,7 @@ export default function RootLayout({
           <style>{`[data-motion]{opacity:1!important;transform:none!important;clip-path:none!important}`}</style>
         </noscript>
       </head>
-      <body className="min-h-dvh bg-ink text-paper antialiased">
+      <body className="min-h-dvh text-paper antialiased">
         <a
           href="#main"
           className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[70] focus:bg-accent focus:px-4 focus:py-2 focus:font-mono focus:text-sm focus:font-medium focus:text-accent-ink"
@@ -121,6 +110,7 @@ export default function RootLayout({
           Skip to content
         </a>
 
+        <Backdrop />
         <SeasonDecor />
 
         <MotionProvider>

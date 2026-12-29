@@ -1,37 +1,40 @@
 @import "tailwindcss";
 
 /* ============================================================================
-   CLEAN - dark only, one typeface, soft corners, no outlines.
-   Near-black page, raised surfaces, one blue accent. Depth comes from
-   soft shadows; movement is transform and opacity only (see MOTION below).
+   PIXEL - dusk over the Arno. Dark teal night, coral and amber sunset.
+   One cell is 4px: corners, borders and movement all step on that grid.
+   The pixel face is for headlines and figures; everything you read is Geist.
 
    Seasonal themes only swap the variables below.
    ========================================================================= */
 
 :root {
-  --ink: #0f1115;
-  --surface: #181b22;
-  --surface-2: #22262f;
+  --ink: #08161c;
+  --surface: #0f2a34;
+  --surface-2: #1b4350;
 
-  --paper: #f2f4f8;
-  --paper-2: #b6bcc9;
-  --paper-3: #8b92a1;
+  --paper: #fbf1d9;
+  --paper-2: #c9d8d3;
+  --paper-3: #9db5b1;
 
-  --stroke: rgba(255, 255, 255, 0.12);
-  --stroke-soft: rgba(255, 255, 255, 0.07);
+  --stroke: #1d4653;
+  --stroke-soft: #16353f;
 
-  --accent: #7b97ff;
-  --accent-deep: #5a78ec;
-  --accent-ink: #0b0d12;
-  --accent-2: #2fd3b8;
-  --accent-3: #8a91a3;
+  --accent: #ffb43a;
+  --accent-deep: #c9701c;
+  --accent-ink: #08161c;
+  --accent-2: #3fd0bd;
+  --accent-3: #f7a1b5;
 
-  --shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 8px 24px rgba(0, 0, 0, 0.35);
-  --shadow-lift: 0 2px 4px rgba(0, 0, 0, 0.4), 0 20px 48px rgba(0, 0, 0, 0.6);
+  --shadow: none;
+  --shadow-lift: none;
 
-  --r-plate: 16px;
-  --r-soft: 12px;
-  --r-pill: 999px;
+  --r-plate: 0px;
+  --r-soft: 0px;
+  --r-pill: 0px;
+
+  --notch: polygon(0 8px, 4px 8px, 4px 4px, 8px 4px, 8px 0, calc(100% - 8px) 0, calc(100% - 8px) 4px, calc(100% - 4px) 4px, calc(100% - 4px) 8px, 100% 8px, 100% calc(100% - 8px), calc(100% - 4px) calc(100% - 8px), calc(100% - 4px) calc(100% - 4px), calc(100% - 8px) calc(100% - 4px), calc(100% - 8px) 100%, 8px 100%, 8px calc(100% - 4px), 4px calc(100% - 4px), 4px calc(100% - 8px), 0 calc(100% - 8px));
+  --notch-s: polygon(0 4px, 4px 4px, 4px 0, calc(100% - 4px) 0, calc(100% - 4px) 4px, 100% 4px, 100% calc(100% - 4px), calc(100% - 4px) calc(100% - 4px), calc(100% - 4px) 100%, 4px 100%, 4px calc(100% - 4px), 0 calc(100% - 4px));
 }
 
 @theme inline {
@@ -52,9 +55,9 @@
   --radius-plate: var(--r-plate);
   --radius-soft: var(--r-soft);
 
-  --font-display: var(--font-display), ui-serif, Georgia, serif;
-  --font-sans: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
-  --font-mono: var(--font-sans), ui-monospace, SFMono-Regular, monospace;
+  --font-display: var(--font-geist-pixel-square), ui-serif, Georgia, serif;
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-sans), ui-monospace, SFMono-Regular, monospace;
 }
 
 html {
@@ -64,17 +67,18 @@ html {
   color-scheme: dark;
 }
 
+html { background: var(--ink); }
+
 body {
-  background: var(--ink);
   color: var(--paper);
-  font-family: var(--font-sans);
+  font-family: var(--font-geist-sans), sans-serif;
   overflow-x: clip;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
-main { position: relative; z-index: 1; }
+main { position: relative; z-index: 1; overflow-x: clip; }
 
 /* ---------------------------------------------------------------------------
    Base: touch + typographic defaults
@@ -117,9 +121,8 @@ main { position: relative; z-index: 1; }
 ::selection { background: var(--accent); color: var(--accent-ink); }
 
 :focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 3px;
-  border-radius: 2px;
+  outline: 4px solid var(--accent);
+  outline-offset: 4px;
 }
 
 @layer components {
@@ -127,35 +130,35 @@ main { position: relative; z-index: 1; }
      Type
      ---------------------------------------------------------------------- */
   .t-display {
-    font-family: var(--font-display);
-    font-weight: 600;
+    font-family: var(--font-geist-pixel-square), monospace;
+    font-weight: 400;
     font-style: normal;
     text-transform: none;
-    font-size: clamp(2.8rem, 7.4vw, 6rem);
-    line-height: 1.02;
-    letter-spacing: -0.04em;
+    font-size: clamp(2.3rem, 5.6vw, 4.9rem);
+    line-height: 1.12;
+    letter-spacing: 0;
   }
 
   .t-h1 {
-    font-family: var(--font-display);
-    font-weight: 600;
+    font-family: var(--font-geist-pixel-square), monospace;
+    font-weight: 400;
     text-transform: none;
-    font-size: clamp(2.3rem, 4.6vw, 3.8rem);
-    line-height: 1.02;
-    letter-spacing: -0.03em;
+    font-size: clamp(1.9rem, 3.8vw, 3.2rem);
+    line-height: 1.14;
+    letter-spacing: 0;
   }
 
   .t-h2 {
-    font-family: var(--font-display);
-    font-weight: 600;
+    font-family: var(--font-geist-pixel-square), monospace;
+    font-weight: 400;
     text-transform: none;
-    font-size: clamp(1.7rem, 2.7vw, 2.35rem);
-    line-height: 1.08;
-    letter-spacing: -0.02em;
+    font-size: clamp(1.5rem, 2.4vw, 2.1rem);
+    line-height: 1.18;
+    letter-spacing: 0;
   }
 
   .t-h3 {
-    font-family: var(--font-display);
+    font-family: var(--font-geist-sans), sans-serif;
     font-weight: 600;
     text-transform: none;
     font-size: 1.32rem;
@@ -185,10 +188,10 @@ main { position: relative; z-index: 1; }
      Annotation. One class for every small label on the site.
      ---------------------------------------------------------------------- */
   .annot {
-    font-family: var(--font-sans);
-    font-size: 0.75rem;
+    font-family: var(--font-geist-sans), sans-serif;
+    font-size: 0.875rem;
     font-weight: 500;
-    letter-spacing: 0.01em;
+    letter-spacing: 0;
     text-transform: none;
     color: var(--paper-3);
   }
@@ -196,7 +199,7 @@ main { position: relative; z-index: 1; }
   .annot-bright { color: var(--paper-2); }
 
   .idx {
-    font-family: var(--font-sans);
+    font-family: var(--font-geist-sans), sans-serif;
     font-size: 0.8125rem;
     font-weight: 500;
     letter-spacing: 0.06em;
@@ -206,8 +209,8 @@ main { position: relative; z-index: 1; }
 
   /* Big value next to a small label. Hero facts. */
   .stat__value {
-    font-family: var(--font-display);
-    font-weight: 600;
+    font-family: var(--font-geist-pixel-square), monospace;
+    font-weight: 400;
     text-transform: none;
     font-size: 1.35rem;
     letter-spacing: 0;
@@ -234,7 +237,7 @@ main { position: relative; z-index: 1; }
   }
 
   .sec-head > h2 {
-    font-family: var(--font-sans);
+    font-family: var(--font-geist-sans), sans-serif;
     font-size: 0.875rem;
     font-weight: 500;
     line-height: 1.2;
@@ -307,7 +310,7 @@ main { position: relative; z-index: 1; }
     border-radius: var(--r-pill);
     background: var(--paper);
     color: var(--ink);
-    font-family: var(--font-sans);
+    font-family: var(--font-geist-sans), sans-serif;
     font-size: 0.875rem;
     font-weight: 500;
     cursor: pointer;
@@ -350,7 +353,7 @@ main { position: relative; z-index: 1; }
     border: 1px solid transparent;
     box-shadow: var(--shadow);
     color: var(--paper);
-    font-family: var(--font-sans);
+    font-family: var(--font-geist-sans), sans-serif;
     font-size: 0.875rem;
     font-weight: 500;
     cursor: pointer;
@@ -404,7 +407,7 @@ main { position: relative; z-index: 1; }
     background: var(--surface);
     border: 1px solid var(--stroke);
     padding: 0.85rem 1rem;
-    font-family: var(--font-sans);
+    font-family: var(--font-geist-sans), sans-serif;
     font-size: 1rem; /* 16px: below this iOS zooms the page on focus */
     color: var(--paper);
     outline: none;
@@ -434,7 +437,7 @@ main { position: relative; z-index: 1; }
     background-size: 22px 22px;
   }
 
-  .font-display { font-weight: 600; letter-spacing: -0.02em; }
+  .font-display { font-weight: 400; letter-spacing: 0; font-synthesis: none; }
 
   /* Blueprint grid: two hairlines, one cell. Faint by construction. */
   .blueprint {
@@ -444,6 +447,51 @@ main { position: relative; z-index: 1; }
     background-size: 32px 32px;
   }
 }
+
+/* ============================================================================
+   PIXEL DETAILS
+   ========================================================================= */
+.px { image-rendering: pixelated; display: block; }
+.backdrop { position: fixed; inset: 0; z-index: -2; pointer-events: none; }
+
+/* Dashed rules, 4px on and 8px off, instead of hairlines. */
+main .border-t.border-rule, footer.border-t, footer .border-t, main .border-b.border-rule {
+  border-color: transparent;
+  background-image: linear-gradient(90deg, var(--stroke) 4px, transparent 4px);
+  background-size: 12px 4px;
+  background-repeat: repeat-x;
+}
+main .border-b.border-rule { background-position: 0 100%; }
+main .border-b.border-rule-soft { border-bottom-width: 4px; }
+.ribbon { display: none; }
+header.sticky { border-bottom-width: 4px; }
+
+/* Keys: a face, a lip, and a press that takes the lip away. */
+.btn, .btn-ghost, .pill { border: 0; clip-path: var(--notch-s); }
+.btn { background: var(--accent); color: var(--accent-ink); font-size: 1rem; font-weight: 600; padding: 0 1.25rem 4px; box-shadow: inset 0 -4px 0 var(--accent-deep); }
+.btn-ghost { background: var(--surface-2); font-size: 1rem; font-weight: 600; padding: 0 1.25rem 4px; box-shadow: inset 0 -4px 0 #0d2630; }
+.btn:active, .btn-ghost:active { box-shadow: none; }
+.btn:disabled { background: var(--surface-2); color: var(--paper-2); opacity: 1; box-shadow: none; }
+@media (hover: hover) {
+  .btn:hover { background: #ffc766; color: var(--accent-ink); }
+  .btn-ghost:hover { background: #28596a; }
+}
+.btn:focus-visible, .btn-ghost:focus-visible, .pill:focus-visible { outline: 0; box-shadow: inset 0 0 0 4px var(--ink), inset 0 0 0 8px var(--paper); }
+.pill { background: var(--surface); padding: 0.6rem 1rem; }
+.pill[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); }
+.pill .bg-paper { background: var(--accent); }
+
+.frame, .plate { clip-path: var(--notch); background: var(--surface); border: 0; }
+.link-rule::after { height: 4px; bottom: -6px; }
+.scroll-progress { height: 4px; bottom: -4px; }
+
+/* Fields: a pixel outline with hollow corners. */
+.field { --line: #6f908f; border: 0; margin: 4px; width: calc(100% - 8px); background: var(--ink); box-shadow: 0 -4px 0 var(--line), 0 4px 0 var(--line), -4px 0 0 var(--line), 4px 0 0 var(--line); }
+.field:focus { --line: var(--accent); box-shadow: 0 -4px 0 var(--line), 0 4px 0 var(--line), -4px 0 0 var(--line), 4px 0 0 var(--line); }
+
+.dot-grid { background-image: conic-gradient(from 0deg at 4px 4px, transparent 270deg, var(--stroke) 0); background-size: 24px 24px; }
+footer { background-color: #0b222b; }
+.tabular-nums, .annot { font-variant-numeric: tabular-nums; }
 
 /* ============================================================================
    MOTION
@@ -473,9 +521,6 @@ main { position: relative; z-index: 1; }
   /* Home hero: one staggered sequence. --i sets the order. */
   .rise { animation: rise 0.7s var(--out) calc(var(--i, 0) * 80ms) backwards; }
 
-  /* Drifting colour behind the hero. */
-  .blob { animation: drift 16s ease-in-out infinite alternate; }
-  .blob + .blob { animation-duration: 21s; animation-direction: alternate-reverse; }
 
   /* Scroll reveals. Where scroll timelines are missing, content just shows. */
   @supports (animation-timeline: view()) {
@@ -507,7 +552,6 @@ main { position: relative; z-index: 1; }
 @keyframes rise { from { opacity: 0; translate: 0 28px; } }
 @keyframes from-left { from { opacity: 0; translate: -56px 0; } }
 @keyframes from-right { from { opacity: 0; translate: 56px 0; } }
-@keyframes drift { to { translate: 12% 18%; scale: 1.2; } }
 @keyframes grow { to { transform: scaleX(1); } }
 
 /* ============================================================================
