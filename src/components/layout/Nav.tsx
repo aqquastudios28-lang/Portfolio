@@ -2,11 +2,11 @@
 
 import { Icon } from "@/components/ui/Icon";
 import { useEffect, useState } from "react";
-import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { AnimatePresence, motion } from "motion/react";
 import { Drip } from "@/components/season/Spooky";
+import { Logo } from "@/components/layout/Logo";
 import { site } from "@/content/site";
 import { cn } from "@/lib/utils";
 
@@ -59,14 +59,7 @@ export function Nav() {
         className="mx-auto flex w-full max-w-[78rem] items-center justify-between px-5 py-3.5 sm:px-8"
       >
         <Link href="/" className="flex items-center gap-3">
-          <Image
-            src="/media/logo.png"
-            alt={site.name}
-            width={140}
-            height={36}
-            priority
-            className="h-7 w-auto object-contain"
-          />
+          <Logo name={site.name} />
           <span className="annot hidden sm:block">{site.role}</span>
         </Link>
 

@@ -759,3 +759,9 @@ html[data-season="halloween"] body {
   0%, 91%, 100% { transform: scaleY(1); }
   94%, 97% { transform: scaleY(0.1); }
 }
+
+/* Logo: whole pixels only, and the underscore blinks like a cursor */
+.logo-px { display: block; flex: none; }
+.logo-px__cursor { animation: logo-cursor 1.2s steps(1) 6; }
+@keyframes logo-cursor { 60% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .logo-px__cursor { animation: none; } }
