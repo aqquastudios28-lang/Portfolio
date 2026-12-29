@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Container } from "@/components/ui/Container";
+import { Gallery } from "@/components/work/Gallery";
 import { PlateZoom } from "@/components/work/PlateZoom";
 import {
   getNextProject,
@@ -157,6 +158,8 @@ export default async function CaseStudyPage({ params }: Params) {
             </dd>
           </div>
         </dl>
+
+        {project.gallery.length > 0 && <Gallery media={project.gallery} />}
       </Container>
 
       <Container>

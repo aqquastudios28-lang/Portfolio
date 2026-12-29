@@ -26,17 +26,15 @@ export function DesignTeaser() {
               Roblox interfaces
             </h3>
             <p className="t-body mt-4 max-w-sm">
-              The Roblox screens are where the interface work started: menus,
-              shops, HUDs and economies, designed and built in Studio. They are
-              kept as a separate archive so the engineering work stays in
-              front.
+              Menus, HUDs and shops I designed for Roblox games. The newest are a
+              3D menu you control with a shadow and a full pixel art interface.
             </p>
 
             <Link
               href="/design"
               className="annot mt-7 inline-flex items-center gap-2 text-paper transition-colors hover:text-accent"
             >
-              Open the archive
+              See all of them
               <span aria-hidden><Icon name="arrow-right" /></span>
             </Link>
           </div>

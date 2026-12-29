@@ -1,9 +1,127 @@
 import type { Project } from "./types";
 
-/* One game’s worth of UI, screen by screen. Everything in this file is
+/* Roblox interfaces, newest first. Everything in this file is
    describable from the screens themselves — accurately titled and specified. */
 
 export const projects: Project[] = [
+  {
+    slug: "long-noon",
+    title: "Long Noon",
+    summary:
+      "A 3D main menu where your avatar stands on a giant sundial and its shadow picks the button.",
+    category: "3D menu",
+    year: "2026",
+    role: "Concept, UI design, Luau",
+    tools: ["Roblox Studio", "Luau", "Blender"],
+    published: true,
+    featured: true,
+    cover: {
+      src: "/media/projects/long-noon/cover.webp",
+      width: 1920,
+      height: 1080,
+      kind: "image",
+      alt: "Sunset main menu: a Roblox avatar on a stone sundial in the sea, its shadow falling on the word Play",
+    },
+    overview:
+      "Move left or right and the sun moves with you. The avatar's shadow swings across the dial, lights up the word it touches, and the whole scene changes time of day.",
+    problem:
+      "Most Roblox menus are flat buttons over a blurred map. I wanted a menu people would want to play with before pressing Play.",
+    process: [
+      {
+        title: "The shadow is the cursor",
+        body: "There is no highlight box. The real shadow of your own avatar falls on Shop, Items, Play, Friends or Settings.",
+      },
+      {
+        title: "Every word has its hour",
+        body: "Turning the sun takes the scene from morning to midday, sunset, dusk and night, with new colours for the sky, sea and stone.",
+      },
+      {
+        title: "The same dial for every page",
+        body: "Opening Items, Friends or Settings swaps the words on the stone, with Back always in the middle.",
+      },
+    ],
+    solution:
+      "A complete menu built from low-poly parts, a cartoon sea and the player's own avatar. It works for any game: the title and the words are settings.",
+    gallery: [
+      { src: "/media/projects/long-noon/showcase.mp4", kind: "video", ratio: "16/9", poster: "/media/projects/long-noon/cover.webp", alt: "Video of the sundial menu being used, with the shadow moving between the words", caption: "The menu running in Roblox, 65 seconds, no sound" },
+      { src: "/media/projects/long-noon/day.webp", width: 1920, height: 1080, kind: "image", alt: "Daytime menu with turquoise water and the shadow pointing at Items", caption: "Midday, shadow on Items" },
+      { src: "/media/projects/long-noon/morning.webp", width: 1920, height: 1080, kind: "image", alt: "Pale morning menu with the shadow pointing at Shop", caption: "Morning, shadow on Shop" },
+      { src: "/media/projects/long-noon/dusk.webp", width: 1920, height: 1080, kind: "image", alt: "Purple dusk menu with the shadow pointing at Friends", caption: "Dusk, shadow on Friends" },
+      { src: "/media/projects/long-noon/night.webp", width: 1920, height: 1080, kind: "image", alt: "Night menu with a moon, stars and the shadow pointing at Settings", caption: "Night, shadow on Settings" },
+    ],
+    outcome: "It runs in Roblox Studio at 60 FPS on my PC.",
+    metrics: [
+      { value: "5", label: "Main menu choices" },
+      { value: "5", label: "Times of day shown here" },
+      { value: "60", label: "FPS on my PC" },
+    ],
+  },
+
+  {
+    slug: "crownfall",
+    title: "Crownfall",
+    summary:
+      "The full pixel art interface for a medieval duelling game: the HUD and sixteen screens.",
+    category: "HUD and menus",
+    year: "2026",
+    role: "UI design, pixel art, Luau",
+    tools: ["Roblox Studio", "Luau", "Blender"],
+    published: true,
+    featured: true,
+    cover: {
+      src: "/media/projects/crownfall/cover.webp",
+      width: 1920,
+      height: 1080,
+      kind: "image",
+      alt: "Pixel art HUD over a castle at night, with gold-framed buttons, a stat banner and the Bronze rank in the middle",
+    },
+    overview:
+      "One interface for the whole game: shop, inventory, armory, forge, quests, daily rewards, journal, training, ranked and settings, all drawn in the same style.",
+    problem:
+      "A duelling game has a lot to show: gear, upgrades, ranks and rewards. The player still has to find the next fight quickly.",
+    process: [
+      {
+        title: "Ranked stands out",
+        body: "It gets the biggest button on the screen, with a sword through a crown. Everything else is smaller and grouped on the left.",
+      },
+      {
+        title: "All the gear in one window",
+        body: "Swords, axes, shields and armor share the Armory. Pick an item and you see your stats now and after you buy it.",
+      },
+      {
+        title: "Eight ranks you can recognise",
+        body: "Bronze to Legendary each have their own crest, used in the HUD, the journal and the ranked screen.",
+      },
+      {
+        title: "Where the pieces come from",
+        body: "Frames and lettering start from free CC0 packs by Gabriel Lima, recoloured and cut to size. Weapons, armour, crests, windows and buttons were made for this interface.",
+      },
+    ],
+    solution:
+      "A working Roblox interface that takes numbers in and sends button presses out, so it can be connected to a game without rewriting the screens.",
+    gallery: [
+      { src: "/media/projects/crownfall/hud.mp4", kind: "video", ratio: "16/9", poster: "/media/projects/crownfall/cover.webp", alt: "Video of the Crownfall interface, opening each window from the HUD", caption: "Every window in motion, 48 seconds, no sound" },
+      { src: "/media/projects/crownfall/swords.webp", width: 1920, height: 1080, kind: "image", alt: "Armory window with a list of swords, a large preview and a stat comparison", caption: "Armory" },
+      { src: "/media/projects/crownfall/forge.webp", width: 1920, height: 1080, kind: "image", alt: "Forge window showing the sword now and after the next level", caption: "Forge" },
+      { src: "/media/projects/crownfall/shop.webp", width: 1920, height: 1080, kind: "image", alt: "Royal Shop window with passes, mythic gear and potions", caption: "Royal Shop" },
+      { src: "/media/projects/crownfall/inventory.webp", width: 1920, height: 1080, kind: "image", alt: "Inventory window with filters, item grid and details", caption: "Inventory" },
+      { src: "/media/projects/crownfall/daily.webp", width: 1920, height: 1080, kind: "image", alt: "Daily rewards window with seven days", caption: "Daily rewards" },
+      { src: "/media/projects/crownfall/quests.webp", width: 1920, height: 1080, kind: "image", alt: "Quests window with four progress bars and rewards", caption: "Quests" },
+      { src: "/media/projects/crownfall/ranked.webp", width: 1920, height: 1080, kind: "image", alt: "Ranked window with the eight ranks from Bronze to Legendary", caption: "Ranked" },
+      { src: "/media/projects/crownfall/queue.webp", width: 1920, height: 1080, kind: "image", alt: "Ranked duel queue screen with a lion crest", caption: "Finding a duel" },
+      { src: "/media/projects/crownfall/guide.webp", width: 1920, height: 1080, kind: "image", alt: "Journal opened like a book on the How to play page", caption: "Journal" },
+      { src: "/media/projects/crownfall/practice.webp", width: 1920, height: 1080, kind: "image", alt: "Practice window with two towers to choose from", caption: "Practice" },
+      { src: "/media/projects/crownfall/train.webp", width: 1920, height: 1080, kind: "image", alt: "Training window with targets unlocked by rank", caption: "Training" },
+      { src: "/media/projects/crownfall/settings.webp", width: 1920, height: 1080, kind: "image", alt: "Settings window with music, sensitivity and speed", caption: "Settings" },
+    ],
+    outcome: "The interface opens and works in Roblox Studio, with example numbers.",
+    metrics: [
+      { value: "16", label: "Screens" },
+      { value: "8", label: "Ranks" },
+      { value: "4", label: "Gear types in the Armory" },
+    ],
+  },
+
   {
     slug: "art-deco-main-menu",
     title: "Main Menu",

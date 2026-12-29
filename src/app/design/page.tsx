@@ -33,17 +33,16 @@ export default function WorkPage() {
         <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2 border-b border-rule pb-3">
           <span className="annot annot-bright">Design archive</span>
           <span className="annot">
-            {filtered.length} of {publishedProjects.length} screens
+            {filtered.length} of {publishedProjects.length} projects
           </span>
         </div>
 
         <h1 className="t-h1 mt-10 max-w-3xl text-paper">
-          The interface archive
+          Roblox interfaces
         </h1>
         <p className="t-lead mt-4 max-w-xl">
-          Menus, shops, HUD overlays and economies for Roblox games, designed
-          in Figma and built in Studio. The engineering work is the main event;
-          this is the other half of the same job.
+          Menus, HUDs, shops and rewards I designed for Roblox games. Open one
+          to see how it works.
         </p>
 
         {/* Controls. Chunky pills that press, same family as the buttons. */}
