@@ -5,6 +5,77 @@ import type { Project } from "./types";
 
 export const projects: Project[] = [
   {
+    slug: "hitmarker",
+    title: "HITMARKER",
+    summary:
+      "The whole interface of my Roblox shooter: lobby, menus, battle pass, ranked and the HUD you fight with.",
+    category: "HUD and menus",
+    year: "2026",
+    role: "Concept, UI design, Luau",
+    tools: ["Roblox Studio", "Luau", "Blender"],
+    published: true,
+    featured: true,
+    cover: {
+      src: "/media/projects/hitmarker/cover.webp",
+      width: 1920,
+      height: 1080,
+      kind: "image",
+      alt: "First person view of a colourful low-poly town with a glowing rifle, the callout Kill, five in a row, health on the left and bullets on the right",
+    },
+    overview:
+      "HITMARKER is a fast first person shooter I am making on Roblox. It started under the name Super Realistic FPS. Everything on the screen is cut from the same broken glass: purple panels, sharp corners and one bright colour for the thing to press.",
+    problem:
+      "A shooter shows a lot at once, and many players are on it for the first time. They have to find a match, understand why they won or lost, and still see the enemy.",
+    process: [
+      {
+        title: "One gold button",
+        body: "Gold is kept for the main thing to do: Play in the lobby, Open on a crate, Stay after a match. Everything else is purple, pink or blue.",
+      },
+      {
+        title: "The middle stays clear",
+        body: "Health sits at the bottom left, bullets at the bottom right, weapons on the edge. Only hits, kills and Reload come near the crosshair, and they leave quickly.",
+      },
+      {
+        title: "Say what happened",
+        body: "The death screen names who got you, with which gun, from how far and how much health they had left. The end of a match shows what you earned.",
+      },
+      {
+        title: "Plain words",
+        body: "Turn speed instead of sensitivity, How much you see instead of field of view. The keys stay on the screen until you have used them.",
+      },
+      {
+        title: "Sharp on a big screen",
+        body: "The pictures were exported again in full colour and the big letters are drawn at the size they appear, so glows stay smooth at 2560 x 1440.",
+      },
+    ],
+    solution:
+      "Seven menu pages, a HUD, a buy panel, a scoreboard, death and result screens, and a tutorial, all in one style and all running in the game.",
+    gallery: [
+      { src: "/media/projects/hitmarker/showcase.mp4", kind: "video", ratio: "16/9", poster: "/media/projects/hitmarker/shop.webp", alt: "Video of the HITMARKER interface: every menu page, a crate opening, a fight, the 5v5 buy panel and the result screen", caption: "From the lobby to the end of a match, recorded in the game, no sound" },
+      { src: "/media/projects/hitmarker/lobby.webp", width: 1920, height: 1080, kind: "image", alt: "Lobby in a low-poly town with a large gold Play button, the menu on the left and the wallet and battle pass on the right", caption: "Lobby" },
+      { src: "/media/projects/hitmarker/play.webp", width: 1920, height: 1080, kind: "image", alt: "Play page with ten cards for teams, duels, battles, special modes and practice", caption: "Play" },
+      { src: "/media/projects/hitmarker/hud.webp", width: 1920, height: 1080, kind: "image", alt: "HUD during a fight with a Kill callout, the score at the top, the list of kills, health, bullets and a Reload hint", caption: "HUD in a fight" },
+      { src: "/media/projects/hitmarker/buy.webp", width: 1920, height: 1080, kind: "image", alt: "5v5 buy panel with pistols, quick guns, rifles, snipers, shields, team mates and a gold Ready button", caption: "5v5 buy panel" },
+      { src: "/media/projects/hitmarker/weapons.webp", width: 1920, height: 1080, kind: "image", alt: "Weapons page with the Emberforge skin, its other skins and damage for head, body and legs", caption: "Weapons" },
+      { src: "/media/projects/hitmarker/shop.webp", width: 1920, height: 1080, kind: "image", alt: "Shop page showing the legendary skin Wraithlight and ten more skins below it", caption: "Shop" },
+      { src: "/media/projects/hitmarker/pass.webp", width: 1920, height: 1080, kind: "image", alt: "Battle pass page for season one, Broken Sky, with a free row, a pass row and three daily jobs", caption: "Battle pass" },
+      { src: "/media/projects/hitmarker/ranked.webp", width: 1920, height: 1080, kind: "image", alt: "Ranked page with the player's rank Hollow I and a path of eight ranks up to Supernova", caption: "Ranked" },
+      { src: "/media/projects/hitmarker/crate.webp", width: 1920, height: 1080, kind: "image", alt: "An opened Spark crate with the skin AKM Ironthorn and the chance of every reward on the left", caption: "Crates, with every chance written down" },
+      { src: "/media/projects/hitmarker/settings.webp", width: 1920, height: 1080, kind: "image", alt: "Settings page for the crosshair with seven sliders and a live preview", caption: "Settings, with a live preview" },
+      { src: "/media/projects/hitmarker/scoreboard.webp", width: 1920, height: 1080, kind: "image", alt: "Scoreboard with the headline You lead by 4 and nine players", caption: "Scoreboard" },
+      { src: "/media/projects/hitmarker/death.webp", width: 1920, height: 1080, kind: "image", alt: "Death screen reading Shattered, with the name of the opponent, the weapon and a countdown", caption: "Death screen" },
+      { src: "/media/projects/hitmarker/result.webp", width: 1920, height: 1080, kind: "image", alt: "Result screen reading You won, with the final table and the Shards earned", caption: "End of a match" },
+    ],
+    outcome:
+      "It is live on Roblox in early access. The video and the screens were recorded in Roblox Studio, against bots and with every skin unlocked.",
+    metrics: [
+      { value: "7", label: "Menu pages" },
+      { value: "10", label: "Choices on the Play page" },
+      { value: "8", label: "Ranks, from Hollow to Supernova" },
+    ],
+  },
+
+  {
     slug: "long-noon",
     title: "Long Noon",
     summary:

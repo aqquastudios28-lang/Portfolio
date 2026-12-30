@@ -26,8 +26,8 @@ export function DesignTeaser() {
               Roblox interfaces
             </h3>
             <p className="t-body mt-4 max-w-sm">
-              Menus, HUDs and shops I designed for Roblox games. The newest are a
-              3D menu you control with a shadow and a full pixel art interface.
+              Menus, HUDs and shops I designed for Roblox games. The newest is
+              the full interface of my own shooter, from the lobby to the HUD.
             </p>
 
             <Link
