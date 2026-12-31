@@ -195,50 +195,57 @@ export const projects: Project[] = [
 
   {
     slug: "art-deco-main-menu",
-    title: "Main Menu",
+    title: "Last Floor",
     summary:
-      "Gold-on-black title screen with a four-way portal cluster and a single obvious start action.",
+      "An art deco main menu that is a lift. The dial over the doors is the menu, and Play opens them.",
     category: "Menu",
-    year: "2025",
-    role: "UI design, art direction",
-    tools: ["Figma", "Photoshop", "Roblox Studio"],
+    year: "2026",
+    role: "UI design, 3D, prototype",
+    tools: ["Blender", "HTML", "JavaScript"],
     published: true,
     featured: true,
     cover: {
-      src: "/media/projects/MainMenu.png",
-      width: 2400,
-      height: 1350,
+      src: "/media/projects/last-floor/cover.webp",
+      width: 1920,
+      height: 1080,
       kind: "image",
-      alt: "Art deco main menu with Shop, Servers, Inventory and Play buttons around a centred logo lockup",
-      ratio: "16/9",
+      alt: "Art deco lift lobby in brass and green marble. The dial over the doors points at Play, with Rewards, Shop, Inventory and Servers around it, and a Roblox avatar in a black hat stands in front",
     },
     overview:
-      "The first screen of the game: logo lockup on top, four faceted menu plates below, and a quiet hint line telling the player exactly what to do next.",
+      "A title screen in the style of the nineteen twenties. There is no list of buttons: there is a lift, and the needle on its dial points at Play, Shop, Inventory, Servers or Rewards. Last Floor is a name I made up for this screen.",
     problem:
-      "Menu screens with four equal buttons give the player no idea which one starts the game, so the first tap becomes a guess.",
+      "A menu with equal buttons does not tell you which one starts the game. Play has to be the first thing you see, without hiding the rest.",
     process: [
       {
-        title: "Diamond layout around one primary",
-        body: "Shop sits above, Servers and Inventory flank the middle, and Play anchors the bottom of the cluster — the eye finishes on the action that starts the run.",
+        title: "Play at the top",
+        body: "The needle starts on Play, in the middle of the dial. One key starts the game.",
       },
       {
-        title: "Warm gold on true black",
-        body: "Bevelled plates, hairline flourishes and a brushed sheen carry the whole theme, so the screen needs no background art.",
+        title: "A needle with weight",
+        body: "It swings past the word and settles, like a real lift dial. You can tell where you are without reading.",
       },
       {
-        title: "Utility icons off the main path",
-        body: "Settings and rewards live as ornate icon buttons in the top-right corner, reachable but never competing with the menu stack.",
+        title: "The bottom line says what happens",
+        body: "Enter to play, Enter to open the shop. It changes with the needle, so nobody has to press a key to find out.",
+      },
+      {
+        title: "Built as a room",
+        body: "Brass, marble and glass are 3D, so the lamps light the walls and my avatar. When the doors open, the light comes from inside the lift.",
       },
     ],
     solution:
-      "A centred menu cluster with one clear primary action, a reusable plate component, and a 'Press play to start' hint under the fold of the buttons.",
-    gallery: [],
+      "One scene that holds the title, five choices and the way into the game. Settings sits in the corner, away from the dial.",
+    gallery: [
+      { src: "/media/projects/last-floor/showcase.mp4", kind: "video", ratio: "16/9", poster: "/media/projects/last-floor/cover.webp", alt: "Video of the menu: the lamps turn on, the needle moves across the dial, then the doors open", caption: "The lamps turn on, the needle moves, the doors open. No sound" },
+      { src: "/media/projects/last-floor/shop.webp", width: 1920, height: 1080, kind: "image", alt: "The needle points at Shop and the bottom line reads Enter to open the shop", caption: "Choosing the shop" },
+      { src: "/media/projects/last-floor/open.webp", width: 1920, height: 1080, kind: "image", alt: "The lift doors are open and warm light comes out behind the avatar", caption: "After pressing Play" },
+    ],
     outcome:
-      "Set the gold art-deco component kit — plates, ribbons, icon frames — that the rest of the game’s screens are built from.",
+      "It is a working prototype that runs in the browser, and the video is recorded from it. It is not in a game yet.",
     metrics: [
-      { value: "4", label: "Menu destinations" },
-      { value: "1", label: "Primary action" },
-      { value: "16:9", label: "Built at 4K" },
+      { value: "5", label: "Places on the dial" },
+      { value: "1", label: "Key to start the game" },
+      { value: "36", label: "Frames for the doors" },
     ],
   },
 
@@ -246,53 +253,69 @@ export const projects: Project[] = [
     slug: "tactical-loadout-stash",
     title: "Loadout & Stash",
     summary:
-      "Extraction-shooter equip screen: body slots, grid containers, and a full stash on one page.",
+      "What you wear, carry and own on one screen. The interface is black and white, so your gear is the only colour.",
     category: "Menu",
-    year: "2025",
-    role: "UI design, systems layout",
-    tools: ["Figma", "Roblox Studio"],
+    year: "2026",
+    role: "UI design, 3D, prototype",
+    tools: ["Blender", "HTML", "JavaScript"],
     published: true,
     featured: true,
     cover: {
-      src: "/media/projects/LoadoutStash.png",
-      width: 2400,
-      height: 1350,
+      src: "/media/projects/stash/cover.webp",
+      width: 1920,
+      height: 1080,
       kind: "image",
-      alt: "Tactical loadout screen with character equipment slots, tactical rig and backpack grids, and a stash panel with three currency counters",
-      ratio: "16/9",
+      alt: "Inventory screen in a dark bunker: a Roblox avatar with eight gear slots on the left, a rig, pockets and a backpack in the middle, and a stash full of weapons, food and tools on the right",
     },
     overview:
-      "A three-column inventory screen that puts what you are wearing, what you are carrying, and what you own side by side, with no sub-menus in between.",
+      "The inventory of a game where you go in, take what you can and try to leave. What you are wearing, what you are carrying and what you own sit side by side, with no pages in between.",
     problem:
-      "Loot-and-extract inventories are dense by nature. Split them across tabs and players lose track of what is equipped while they are packing.",
+      "These inventories are full of small things. If the interface is loud too, you lose time looking for a bandage while someone is looking for you.",
     process: [
       {
-        title: "Three columns, three questions",
-        body: "Left answers 'what am I wearing', middle 'what am I carrying', right 'what do I own' — drag targets stay visible from any column.",
+        title: "Your gear brings the colour",
+        body: "Panels, text and buttons are only black and white. The red bottle and the green first aid kit are easy to find because nothing competes with them.",
       },
       {
-        title: "Silhouette as the map",
-        body: "Slot frames sit on a character silhouette so head, chest and back gear read positionally before the label is read.",
+        title: "Cells answer before you let go",
+        body: "Drag something and the cells under it turn white if it fits, or striped if the space is taken. Long things turn with R while you hold them.",
       },
       {
-        title: "Labelled slot chips and keybinds",
-        body: "Every slot carries a small caps tag, and weapon slots print their bind (1, 2, V) directly in the frame.",
+        title: "A closed slot says why",
+        body: "The goggles slot is striped and reads Blocked by the mask, so you never wonder why nothing goes in.",
       },
       {
-        title: "Hatched states for blocked slots",
-        body: "Diagonal hatching marks slots that are locked or blocked by current gear, so an empty square never reads as an available one.",
+        title: "A real place behind it",
+        body: "Every object is a 3D model under the same light. Behind them there is a small bunker with one lamp and my avatar.",
       },
     ],
     solution:
-      "A monochrome, high-contrast loadout page with a persistent tab rail, uniform grid cells across rig, backpack, container and stash, and three currency counters in the stash header.",
-    gallery: [],
+      "One screen with eight body slots, four kinds of bags and pockets, a stash with filters, a weight counter and a close look at your weapon.",
+    gallery: [
+      { src: "/media/projects/stash/showcase.mp4", kind: "video", ratio: "16/9", poster: "/media/projects/stash/cover.webp", alt: "Video of the inventory: a fuel can and a crowbar are moved to the backpack, the stash is filtered, and the carbine turns around", caption: "Moving, turning and filtering things, then a look at the carbine. No sound" },
+      { src: "/media/projects/stash/fits.webp", width: 1920, height: 1080, kind: "image", alt: "A fuel can is dragged over the backpack and the cells under it are white", caption: "White cells: it fits" },
+      { src: "/media/projects/stash/blocked.webp", width: 1920, height: 1080, kind: "image", alt: "The fuel can is over the binoculars and the cells under it are striped", caption: "Stripes: the space is taken" },
+      { src: "/media/projects/stash/filter.webp", width: 1920, height: 1080, kind: "image", alt: "Only medical things are bright in the stash, the rest is dark", caption: "Showing only medical things" },
+      { src: "/media/projects/stash/inspect.webp", width: 1920, height: 1080, kind: "image", alt: "Close view of the carbine with its parts, damage, rounds a minute, recoil and range", caption: "A close look at the carbine" },
+    ],
     outcome:
-      "One screen covers equip, pack and stash management, with the grid cell as a single reusable unit across every container.",
+      "It is a working prototype that runs in the browser: in the video the mouse is really moving things. It is not in a game yet.",
     metrics: [
       { value: "8", label: "Body slots" },
-      { value: "4", label: "Container types" },
-      { value: "3", label: "Currencies tracked" },
+      { value: "154", label: "Cells in the stash" },
+      { value: "44", label: "Different objects" },
     ],
+    credits: {
+      text: "The weapons are 3D models from Sketchfab, under CC BY 4.0. I changed their shape and paint. Most other objects are from Poly Haven, under CC0.",
+      links: [
+        { label: "SLR AR-15 by AlexFinsher", href: "https://sketchfab.com/3d-models/slr-ar-15-429b6ef8516b46dca8992e78c4bf7a55" },
+        { label: "AK-47 by skartemka", href: "https://sketchfab.com/3d-models/ak-47disassembly-of-weapons-a1a1750320864923884608db5dc0ea33" },
+        { label: "Remington 870 by 8sianDude", href: "https://sketchfab.com/3d-models/remington-870-police-magnum-12-gauge-shotgun-eea11de7e9d24b6683962b8388c319eb" },
+        { label: "SIG Sauer Handgun by Michael Egorov", href: "https://sketchfab.com/3d-models/sig-sauer-handgun-60a8cea2656640f3b4e0968650a2167b" },
+        { label: "CC BY 4.0 licence", href: "https://creativecommons.org/licenses/by/4.0/" },
+        { label: "Poly Haven", href: "https://polyhaven.com" },
+      ],
+    },
   },
 
   {

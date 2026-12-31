@@ -120,4 +120,6 @@ export type Project = {
    * no honest number to print — an empty array renders nothing.
    */
   metrics: Metric[];
+  /** Authors of models or art that are not mine, as their licence asks. */
+  credits?: { text: string; links: { label: string; href: string }[] };
 };

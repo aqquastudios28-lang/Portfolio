@@ -223,6 +223,19 @@ export default async function CaseStudyPage({ params }: Params) {
               </dl>
             </Section>
           )}
+
+          {project.credits && (
+            <Section label="Credits">
+              <p className="t-body">{project.credits.text}</p>
+              <p className="t-body mt-3 flex flex-wrap gap-x-6 gap-y-2 text-sm">
+                {project.credits.links.map((link) => (
+                  <a key={link.href} href={link.href} target="_blank" rel="noreferrer noopener">
+                    {link.label}
+                  </a>
+                ))}
+              </p>
+            </Section>
+          )}
         </div>
 
         {next && (
