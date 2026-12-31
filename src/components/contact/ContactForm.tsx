@@ -10,6 +10,7 @@ const SCOPES = [
   "Developer tool",
   "Web interface",
   "Game systems",
+  "Roblox interface",
   "Something else",
 ];
 
