@@ -11,6 +11,7 @@ import { site } from "@/content/site";
 import { cn } from "@/lib/utils";
 
 const NAV = [
+  { href: "/#prices", label: "Prices" },
   { href: "/work", label: "Work" },
   { href: "/design", label: "Design" },
   { href: "/about", label: "About" },

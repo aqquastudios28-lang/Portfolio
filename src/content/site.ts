@@ -22,6 +22,31 @@ export const site = {
     "I’m a developer from Florence. I build desktop apps in Rust and C#, websites, and interfaces for Roblox games. Most of my code is open, so you can check it yourself.",
 
   /**
+   * The first thing on the homepage. `from` marks a starting price; without
+   * it the price is exact. `hint` is the small text next to the name.
+   */
+  prices: [
+    {
+      title: "As a developer",
+      items: [
+        { name: "Script", hint: "Roblox or FiveM", from: true, price: "€49.99" },
+        { name: "Discord bot", hint: "", from: true, price: "€99.99" },
+        { name: "Website", hint: "one page", from: true, price: "€149.99" },
+        { name: "Desktop app", hint: "", from: true, price: "€299.99" },
+      ],
+    },
+    {
+      title: "As a designer",
+      items: [
+        { name: "One screen", hint: "shop, inventory, settings", from: false, price: "€19.99" },
+        { name: "10 screens or more", hint: "each", from: false, price: "€11.99" },
+        { name: "Full in-game HUD", hint: "", from: false, price: "€24.99" },
+        { name: "Import into Roblox Studio", hint: "per screen", from: false, price: "+€2.99" },
+      ],
+    },
+  ],
+
+  /**
    * Seasonal theme. "auto" turns Halloween on from 1 October to 2 November
    * in the visitor’s own timezone. "halloween" forces it on, "off" removes it.
    */

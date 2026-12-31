@@ -5,32 +5,31 @@ import { Container } from "@/components/ui/Container";
 import { CopyButton } from "@/components/ui/CopyButton";
 import { Plate } from "@/components/work/Plate";
 import { Shot } from "@/components/work/Shot";
+import { Prices } from "@/components/home/Prices";
 import { featuredCodeProjects } from "@/content/code-projects";
 import { site } from "@/content/site";
 
 /**
- * Opens on the statement over Florence at dusk, where the work is made.
+ * Opens on the prices over Florence at dusk, where the work is made.
  * The lead project follows, uncropped, with one quiet caption row.
  */
 export function Hero() {
   const lead =
     featuredCodeProjects.find((project) => project.slug === "yappuccino") ??
     featuredCodeProjects[0];
+  const [hello, ...rest] = site.headline;
 
   return (
     <section className="pb-16 sm:pb-24">
-      <div className="relative isolate min-h-[56rem] sm:min-h-[47rem]">
+      <div className="relative isolate min-h-[70rem] md:min-h-[62rem] xl:min-h-[66rem] 2xl:min-h-[70rem]">
         <Florence />
-        <Container className="pt-14 sm:pt-20">
-          <h1 className="t-display max-w-3xl text-paper">
-            {site.headline.map((line, i) => (
-              <span key={line} className="rise block" style={{ "--i": i } as React.CSSProperties}>
-                {line}
-              </span>
-            ))}
+        <Container className="pt-6 sm:pt-10">
+          <h1 className="t-h1 text-[1.5rem] text-paper sm:text-[clamp(1.9rem,3.8vw,3.2rem)]">
+            <span className="block">{hello}</span>
+            <span className="block">{rest.join(" ")}</span>
           </h1>
-          <p className="rise mt-9 max-w-lg text-lg leading-relaxed text-paper" style={{ "--i": 3 } as React.CSSProperties}>{site.intro}</p>
-          <div className="rise mt-8 flex flex-wrap items-center gap-3" style={{ "--i": 4 } as React.CSSProperties}>
+          <Prices />
+          <div className="rise mt-6 flex flex-wrap items-center gap-3">
             <Link href="/work" className="btn">
               See the work
               <span aria-hidden><Icon name="arrow-right" /></span>
@@ -44,6 +43,7 @@ export function Hero() {
       </div>
 
       <Container className="mt-10">
+        <p className="mb-10 max-w-2xl text-lg leading-relaxed text-paper">{site.intro}</p>
         <dl className="grid gap-6 sm:grid-cols-3">
           {site.facts.map((fact) => (
             <div key={fact.label}>
